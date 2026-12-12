@@ -1,4 +1,4 @@
-import { app } from "./app.ts";
+import app from "./app.ts";
 import { pool } from "./config/db.ts";
 import { env } from "./config/env.ts";
 import { deleteExpiredResets } from "./models/passwordResetModel.ts";
