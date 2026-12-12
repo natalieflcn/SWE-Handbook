@@ -60,3 +60,5 @@ app.use("/api/v1", authRouter);
 
 app.use(errorController.handleNotFound);
 app.use(errorController.handleError);
+
+export default app;
