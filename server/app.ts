@@ -14,7 +14,7 @@ import subjectRouter from "./routes/subjectRoutes.ts";
 
 // The Express app: its middleware and routes. server.ts starts it. Keeping
 // the two apart lets tests use the app without opening a port.
-const app = express();
+export const app = express();
 
 // ---- Middleware (runs in this order on every request) -----------------
 
@@ -60,5 +60,3 @@ app.use("/api/v1", authRouter);
 
 app.use(errorController.handleNotFound);
 app.use(errorController.handleError);
-
-export default app;
