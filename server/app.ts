@@ -32,7 +32,14 @@ if (!env.isTest) app.use(morgan(env.isProduction ? "combined" : "dev"));
 
 // Lets the frontend, on another origin, call the API. `credentials` allows
 // cookies, which the login will need.
-app.use(cors({ origin: env.clientOrigin, credentials: true }));
+if (process.env.NODE_ENV === "development") {
+  app.use(
+    cors({
+      origin: "http://localhost:5173",
+      credentials: true,
+    }),
+  );
+}
 
 // After cors, so the frontend can read a "too many requests" error.
 app.use("/api", apiLimiter);
