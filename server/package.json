@@ -14,10 +14,12 @@
     "seed": "tsx scripts/seed.ts",
     "create-admin": "tsx scripts/createAdmin.ts",
     "import-content": "tsx scripts/importContent.ts",
+    "import-sets": "tsx scripts/importSets.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.0",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

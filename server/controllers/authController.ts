@@ -1,3 +1,4 @@
+import { waitUntil } from "@vercel/functions";
 import type { Request, RequestHandler, Response } from "express";
 import { env } from "../config/env.ts";
 import * as passwordResetModel from "../models/passwordResetModel.ts";
@@ -149,10 +150,15 @@ export async function requestPasswordReset(req: Request, res: Response) {
 // it: a signup has already worked, and a reset request must take as long,
 // and respond the same way, whether or not the email has an account.
 // A failure is only logged, without the email itself (it holds the link).
+// On Vercel, the function can stop once the response is sent, which would
+// cut the email off. waitUntil keeps it running until the send finishes.
+// Locally it does nothing extra.
 function sendInBackground(email: Email) {
-  sendEmail(email).catch((error: unknown) => {
-    console.error(`Couldn't send "${email.subject}":`, error);
-  });
+  waitUntil(
+    sendEmail(email).catch((error: unknown) => {
+      console.error(`Couldn't send "${email.subject}":`, error);
+    }),
+  );
 }
 
 // PATCH /api/v1/password-reset/:token: sets a new password.

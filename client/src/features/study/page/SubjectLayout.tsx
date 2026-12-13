@@ -26,10 +26,12 @@ function SubjectLayout({ basePath }: { basePath: "/study" | "/test" }) {
   return (
     // data-fit-screen (see index.css): on large screens this page fills the
     // space between nav bar and footer. The sidebar and the content column
-    // each scroll on their own; the window doesn't move.
+    // each scroll on their own; the window doesn't move. At 380px the sidebar
+    // fits the longest subject name ("Software Engineering Fundamentals")
+    // without truncating; 320px on smaller laptops leaves the content room.
     <div
       data-fit-screen
-      className="page-container grid gap-10 py-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[260px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)]"
+      className="page-container grid gap-10 py-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[320px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]"
     >
       <SubjectSidebar
         basePath={basePath}
