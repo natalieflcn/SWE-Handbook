@@ -18,15 +18,33 @@ function Footer() {
         </p>
 
         <div className="flex gap-6">
-          <Link to="dummypage" aria-label="Website" className={iconLink}>
+          <Link
+            to="https://natalieflcn.com/"
+            aria-label="Website"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={iconLink}
+          >
             <IoIosGlobe size={25} />
           </Link>
 
-          <Link to="dummypage" aria-label="LinkedIn" className={iconLink}>
+          <Link
+            to="https://www.linkedin.com/in/natalieflcn/"
+            aria-label="LinkedIn"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={iconLink}
+          >
             <FaLinkedin size={25} />
           </Link>
 
-          <Link to="dummypage" aria-label="GitHub" className={iconLink}>
+          <Link
+            to="https://github.com/natalieflcn"
+            aria-label="GitHub"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={iconLink}
+          >
             <FaGithub size={25} />
           </Link>
         </div>
