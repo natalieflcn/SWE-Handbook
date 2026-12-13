@@ -16,6 +16,11 @@ import subjectRouter from "./routes/subjectRoutes.ts";
 // the two apart lets tests use the app without opening a port.
 export const app = express();
 
+// In production, Vercel's proxy sits in front of the app. Trusting it (one
+// hop) makes req.ip the visitor's address, so the rate limits count each
+// visitor separately instead of treating everyone as the proxy.
+if (env.isProduction) app.set("trust proxy", 1);
+
 // ---- Middleware (runs in this order on every request) -----------------
 
 // Adds security headers to every response.
