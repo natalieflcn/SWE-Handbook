@@ -258,7 +258,7 @@ export function MostMissedQuestions({ cards }: { cards: CardMisses[] }) {
     >
       {cards.map((c) => (
         <tr key={c.cardId}>
-          <th scope="row" className={`${rowHead} max-w-[320px]`}>
+          <th scope="row" className={`${rowHead} max-w-[320px] wrap-anywhere`}>
             {c.question}
           </th>
           <td className={cell}>

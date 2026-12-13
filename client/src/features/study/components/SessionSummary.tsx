@@ -315,8 +315,10 @@ function ReviewCards({ cards }: { cards: Flashcard[] }) {
             key={card.id}
             className="row-span-2 grid grid-rows-subgrid gap-y-0 rounded-[20px] border border-line-200 bg-surface-100 p-5"
           >
-            <h3 className="pb-4 font-semibold text-light-0">{card.question}</h3>
-            <p className="border-t border-line-200 pt-4 text-[15px] leading-relaxed text-light-200">
+            <h3 className="pb-4 font-semibold wrap-anywhere text-light-0">
+              {card.question}
+            </h3>
+            <p className="border-t border-line-200 pt-4 text-[15px] leading-relaxed wrap-anywhere text-light-200">
               {card.answer}
             </p>
           </li>

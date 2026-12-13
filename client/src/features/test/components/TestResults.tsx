@@ -349,7 +349,7 @@ function ReviewGroup({
                       Graded {g.value}, {g.label}:
                     </span>
                   </span>
-                  <span className="min-w-0 flex-1 font-semibold text-light-0">
+                  <span className="min-w-0 flex-1 font-semibold wrap-anywhere text-light-0">
                     {card.question}
                   </span>
                   {r.expired && (
@@ -362,7 +362,7 @@ function ReviewGroup({
                   <p className="font-mono text-[12px] tracking-[0.12em] text-green-0">
                     ANSWER
                   </p>
-                  <p className="mt-2 text-[15px] text-light-200">
+                  <p className="mt-2 text-[15px] wrap-anywhere text-light-200">
                     {card.answer}
                   </p>
                 </div>

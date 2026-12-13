@@ -170,8 +170,12 @@ function CardsList({
                 {n}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold text-light-0">{card.question}</p>
-                <p className="mt-1 text-[14px] text-muted-100">{card.answer}</p>
+                <p className="font-semibold wrap-anywhere text-light-0">
+                  {card.question}
+                </p>
+                <p className="mt-1 text-[14px] wrap-anywhere text-muted-100">
+                  {card.answer}
+                </p>
               </div>
               <div className="flex-none">
                 <RowActions

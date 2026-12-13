@@ -450,7 +450,7 @@ function ResultsContent({
                   <li
                     // Not cardId, which is null for every deleted card.
                     key={i}
-                    className="flex items-center gap-3 rounded-xl bg-surface-200 px-3 py-2.5 text-[15px] text-light-0"
+                    className="flex items-center gap-3 rounded-xl bg-surface-200 px-3 py-2.5 text-[15px] wrap-anywhere text-light-0"
                   >
                     {/* The group's heading already says the grade. */}
                     <span

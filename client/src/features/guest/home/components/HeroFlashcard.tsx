@@ -96,9 +96,9 @@ function HeroFlashcard() {
             {revealed ? "ANSWER" : "QUESTION"}
           </p>
           {revealed ? (
-            <p className="text-light-200">{card.answer}</p>
+            <p className="wrap-anywhere text-light-200">{card.answer}</p>
           ) : (
-            <p className="font-display text-[26px] leading-[1.3] font-semibold text-light-0">
+            <p className="font-display text-[26px] leading-[1.3] font-semibold wrap-anywhere text-light-0">
               {card.question}
             </p>
           )}

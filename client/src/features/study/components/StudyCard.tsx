@@ -43,7 +43,7 @@ function StudyCard({
       <div aria-live="polite" className="mt-3 mb-6 flex-1">
         <p
           id={questionId}
-          className="font-display text-[clamp(1.5rem,3vw,2rem)] leading-tight font-semibold text-light-0"
+          className="font-display text-[clamp(1.5rem,3vw,2rem)] leading-tight font-semibold wrap-anywhere text-light-0"
         >
           {card.question}
         </p>
@@ -53,7 +53,7 @@ function StudyCard({
             <p className="mb-3 font-mono text-xs tracking-[0.12em] text-green-0">
               ANSWER
             </p>
-            <p className="text-[17px] leading-relaxed text-light-200">
+            <p className="text-[17px] leading-relaxed wrap-anywhere text-light-200">
               {card.answer}
             </p>
           </div>

@@ -60,7 +60,9 @@ function CardList({
             <p className="font-mono text-[12px] tracking-[0.12em] text-green-0">
               QUESTION {i + 1}
             </p>
-            <p className="mt-2 font-semibold text-light-0">{card.question}</p>
+            <p className="mt-2 font-semibold wrap-anywhere text-light-0">
+              {card.question}
+            </p>
           </div>
           {/* Phones: a line above the answer. From sm up: a line between
               the two columns instead. */}
@@ -68,7 +70,9 @@ function CardList({
             <p className="font-mono text-[12px] tracking-[0.12em] text-green-0">
               ANSWER
             </p>
-            <p className="mt-2 text-[15px] text-muted-100">{card.answer}</p>
+            <p className="mt-2 text-[15px] wrap-anywhere text-muted-100">
+              {card.answer}
+            </p>
           </div>
         </li>
       ))}
