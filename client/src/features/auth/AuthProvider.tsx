@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { onLoggedOut } from "../../services/apiClient";
-import Spinner from "../../components/ui/Spinner";
+import { ScreenSpinner } from "../../components/ui/Spinner";
 import { AuthContext, type User } from "./AuthContext";
 import * as authService from "./services/authService";
 
@@ -75,7 +75,7 @@ function AuthProvider({
     answered(await askServer());
   }, [answered]);
 
-  if (user === undefined) return <Spinner />;
+  if (user === undefined) return <ScreenSpinner />;
 
   // Logging in or signing up reached the server, so it's back.
   const login = (next: User) => {

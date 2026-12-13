@@ -1,14 +1,9 @@
 import type { RouteObject } from "react-router";
-import Page from "../../router/Page";
 import SubjectLayout from "../study/page/SubjectLayout";
 import RouteError from "../../router/RouteError";
-import Spinner from "../../components/ui/Spinner";
-import TestHome from "./page/TestHome";
-import TestPicker from "./page/TestPicker";
+import { PageSpinner } from "../../components/ui/Spinner";
+import { lazyPage } from "../../router/lazyPage";
 import { shouldRevalidate, subjectsLoader } from "../study/page/loaders";
-import TestSetup from "./page/TestSetup";
-import TestSessionPage from "./page/TestSessionPage";
-import { subjectLoader, testSessionLoader, testSetupLoader } from "./loaders";
 
 // Every Test URL, mirroring Study's. Students only: StudentRoutes puts this
 // behind RequireRole.
@@ -17,6 +12,10 @@ import { subjectLoader, testSessionLoader, testSetupLoader } from "./loaders";
 //   /test/:subjectSlug                   that subject's sets   (SubjectLayout)
 //   /test/:subjectSlug/:setSlug            test setup            (SubjectLayout)
 //   /test/:subjectSlug/:setSlug/session?timer=N   the test, then results
+//
+// The Test pages and their own loaders are lazy (see lazyPage), so guests
+// never download them. The sidebar's layout and loaders are Study's, which
+// everyone already has.
 export const testRoute: RouteObject = {
   path: "test",
   children: [
@@ -29,33 +28,27 @@ export const testRoute: RouteObject = {
           // 404s and the first-load spinner show beside the sidebar, as in
           // Study (see studyRoute).
           errorElement: <RouteError contained />,
-          HydrateFallback: Spinner,
+          HydrateFallback: PageSpinner,
           children: [
             {
               index: true,
-              element: (
-                <Page title="Test">
-                  <TestHome />
-                </Page>
-              ),
+              lazy: lazyPage("Test", () => import("./page/TestHome")),
             },
             {
               path: ":subjectSlug",
-              loader: subjectLoader,
               shouldRevalidate,
-              element: (
-                <Page title="Test">
-                  <TestPicker />
-                </Page>
+              lazy: lazyPage(
+                "Test",
+                () => import("./page/TestPicker"),
+                () => import("./loaders").then((m) => m.subjectLoader),
               ),
             },
             {
               path: ":subjectSlug/:setSlug",
-              loader: testSetupLoader,
-              element: (
-                <Page title="Test">
-                  <TestSetup />
-                </Page>
+              lazy: lazyPage(
+                "Test",
+                () => import("./page/TestSetup"),
+                () => import("./loaders").then((m) => m.testSetupLoader),
               ),
             },
           ],
@@ -64,11 +57,10 @@ export const testRoute: RouteObject = {
     },
     {
       path: ":subjectSlug/:setSlug/session",
-      loader: testSessionLoader,
-      element: (
-        <Page title="Test Session">
-          <TestSessionPage />
-        </Page>
+      lazy: lazyPage(
+        "Test Session",
+        () => import("./page/TestSessionPage"),
+        () => import("./loaders").then((m) => m.testSessionLoader),
       ),
     },
   ],

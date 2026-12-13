@@ -1,38 +1,24 @@
 import { Navigate, type RouteObject } from "react-router";
-import Page from "./Page";
 import NotFoundPage from "./NotFoundPage";
-import AccountSettings from "../features/account/page/AccountSettings";
-import { adminDashboardLoader } from "../features/admin/dashboard/loader";
-import AdminDashboard from "../features/admin/dashboard/page/AdminDashboard";
-import {
-  cardLoader,
-  setLoader,
-  subjectLoader,
-  subjectsLoader,
-} from "../features/admin/content/loaders";
-import SubjectsPage from "../features/admin/content/pages/SubjectsPage";
-import NewSubjectPage from "../features/admin/content/pages/NewSubjectPage";
-import SubjectPage from "../features/admin/content/pages/SubjectPage";
-import EditSubjectPage from "../features/admin/content/pages/EditSubjectPage";
-import NewSetPage from "../features/admin/content/pages/NewSetPage";
-import SetPage from "../features/admin/content/pages/SetPage";
-import EditSetPage from "../features/admin/content/pages/EditSetPage";
-import NewCardPage from "../features/admin/content/pages/NewCardPage";
-import EditCardPage from "../features/admin/content/pages/EditCardPage";
-import { userLoader, usersLoader } from "../features/admin/users/loaders";
-import UsersPage from "../features/admin/users/pages/UsersPage";
-import UserProfilePage from "../features/admin/users/pages/UserProfilePage";
+import { lazyPage } from "./lazyPage";
+
+// Each page and its loader is lazy (see lazyPage), so only admins download
+// them.
+const content = () => import("../features/admin/content/loaders");
+const users = () => import("../features/admin/users/loaders");
 
 // Children of "/admin". The admin role check wraps these in AppRouter.
 const AdminRoutes: RouteObject[] = [
   { index: true, element: <Navigate to="dashboard" replace /> },
   {
     path: "dashboard",
-    loader: adminDashboardLoader,
-    element: (
-      <Page title="Dashboard">
-        <AdminDashboard />
-      </Page>
+    lazy: lazyPage(
+      "Dashboard",
+      () => import("../features/admin/dashboard/page/AdminDashboard"),
+      () =>
+        import("../features/admin/dashboard/loader").then(
+          (m) => m.adminDashboardLoader,
+        ),
     ),
   },
   // Content management, named "Subjects" in the nav. URLs name subjects
@@ -44,82 +30,73 @@ const AdminRoutes: RouteObject[] = [
     children: [
       {
         index: true,
-        loader: subjectsLoader,
-        element: (
-          <Page title="Subjects">
-            <SubjectsPage />
-          </Page>
+        lazy: lazyPage(
+          "Subjects",
+          () => import("../features/admin/content/pages/SubjectsPage"),
+          () => content().then((m) => m.subjectsLoader),
         ),
       },
       {
         path: "new",
-        element: (
-          <Page title="New Subject">
-            <NewSubjectPage />
-          </Page>
+        lazy: lazyPage(
+          "New Subject",
+          () => import("../features/admin/content/pages/NewSubjectPage"),
         ),
       },
       {
         path: ":subjectSlug",
-        loader: subjectLoader,
-        element: (
-          <Page title="Subject">
-            <SubjectPage />
-          </Page>
+        lazy: lazyPage(
+          "Subject",
+          () => import("../features/admin/content/pages/SubjectPage"),
+          () => content().then((m) => m.subjectLoader),
         ),
       },
       {
         path: ":subjectSlug/edit",
-        loader: subjectLoader,
-        element: (
-          <Page title="Edit Subject">
-            <EditSubjectPage />
-          </Page>
+        lazy: lazyPage(
+          "Edit Subject",
+          () => import("../features/admin/content/pages/EditSubjectPage"),
+          () => content().then((m) => m.subjectLoader),
         ),
       },
       {
         path: ":subjectSlug/new",
-        loader: subjectLoader,
-        element: (
-          <Page title="New Set">
-            <NewSetPage />
-          </Page>
+        lazy: lazyPage(
+          "New Set",
+          () => import("../features/admin/content/pages/NewSetPage"),
+          () => content().then((m) => m.subjectLoader),
         ),
       },
       {
         path: ":subjectSlug/:setSlug",
-        loader: setLoader,
-        element: (
-          <Page title="Set">
-            <SetPage />
-          </Page>
+        lazy: lazyPage(
+          "Set",
+          () => import("../features/admin/content/pages/SetPage"),
+          () => content().then((m) => m.setLoader),
         ),
       },
       {
         path: ":subjectSlug/:setSlug/edit",
-        loader: setLoader,
-        element: (
-          <Page title="Edit Set">
-            <EditSetPage />
-          </Page>
+        lazy: lazyPage(
+          "Edit Set",
+          () => import("../features/admin/content/pages/EditSetPage"),
+          () => content().then((m) => m.setLoader),
         ),
       },
       {
         path: ":subjectSlug/:setSlug/cards/new",
-        loader: setLoader,
-        element: (
-          <Page title="New Card">
-            <NewCardPage />
-          </Page>
+        lazy: lazyPage(
+          "New Card",
+          () => import("../features/admin/content/pages/NewCardPage"),
+          () => content().then((m) => m.setLoader),
         ),
       },
       {
         path: ":subjectSlug/:setSlug/cards/:cardId/edit",
-        loader: cardLoader,
-        element: (
-          <Page title="Edit Card">
-            <EditCardPage />
-          </Page>
+        lazy: lazyPage(
+          "Edit Card",
+          () => import("../features/admin/content/pages/EditCardPage"),
+          () => content().then((m) => m.cardLoader),
         ),
       },
     ],
@@ -129,30 +106,27 @@ const AdminRoutes: RouteObject[] = [
     children: [
       {
         index: true,
-        loader: usersLoader,
-        element: (
-          <Page title="Users">
-            <UsersPage />
-          </Page>
+        lazy: lazyPage(
+          "Users",
+          () => import("../features/admin/users/pages/UsersPage"),
+          () => users().then((m) => m.usersLoader),
         ),
       },
       {
         path: ":userId",
-        loader: userLoader,
-        element: (
-          <Page title="User Profile">
-            <UserProfilePage />
-          </Page>
+        lazy: lazyPage(
+          "User Profile",
+          () => import("../features/admin/users/pages/UserProfilePage"),
+          () => users().then((m) => m.userLoader),
         ),
       },
     ],
   },
   {
     path: "account",
-    element: (
-      <Page title="Account Settings">
-        <AccountSettings />
-      </Page>
+    lazy: lazyPage(
+      "Account Settings",
+      () => import("../features/account/page/AccountSettings"),
     ),
   },
   // 404 for unknown /admin/* URLs, rendered inside AdminLayout.

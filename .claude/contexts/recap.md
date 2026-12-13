@@ -1,61 +1,64 @@
 # Session Recap
 
-_Last updated: 2026-12-12 (after midnight)_
+_Last updated: 2026-12-12 (late evening)_
 
-Stable facts, domain rules, the card content pipeline, subject slugs and `npm run import-content` are in [project-overview.md](project-overview.md). The API design is in [api-design.md](../../docs/devnotes/api-design.md). Older recaps are in [history.md](history.md), oldest first; the last few entries describe how each subject was written, along with the deployment and SEO commits. Testing per phase is in [testing-plan.md](testing-plan.md). [current-feature.md](current-feature.md) is **stale** (Phase 4 admin profiles, 2026-12-09, long since built); ignore it unless the user brings it back.
+Stable facts, domain rules (including the new set sort order), the Vercel setup and both import scripts are in [project-overview.md](project-overview.md). The API design is in [api-design.md](../../docs/devnotes/api-design.md). Older recaps are in [history.md](history.md), oldest first; the entry before this one covers the content import. Testing per phase is in [testing-plan.md](testing-plan.md). [current-feature.md](current-feature.md) is **stale** (Phase 4, 2026-12-09); ignore it.
 
 ## Where things stand
 
-The app is built and **deployed on Vercel** at `https://swe-handbook.vercel.app` (client and server as Vercel services, `/api` on the same origin; details in history.md). This session finished the card content and **imported it all into Neon**: `npm run import-content -- --write` added 21 subjects, 130 sets and 1,760 cards, **all as drafts**. The user skipped the dry run and the local Postgres import on purpose.
+**The site is live and working** at `https://swe-handbook.vercel.app`: the API answers (`/api/v1/health` 200), every client route loads on refresh, and the content is published (21 subjects). This session fixed the Vercel deployment, then did polish: SEO metadata, the `{}` favicon, sets in study order, the Node pin, the README rewrite, three new SWE Handbook deep-dive sets with an `import-sets` script, a wider Study/Test sidebar, and password Show/Hide skipped by Tab. **Committed up to `4e928be`.** Uncommitted at writing: the import scripts' untracking (`git rm --cached`, staged), the root `.gitignore`, the README and these context files; the user commits. Another session added `waitUntil` for emails in `server/controllers/authController.ts`, in the same commit.
 
-**Next steps, in order:**
-1. **The user publishes the drafts** from the admin pages. Nothing is live for students or guests until then.
-2. **The user's remaining review items** (Open items), now edited in the admin, not in files.
-3. **Deployment checklist** leftovers (Open items), then Phase 13 QA. Ask first, per testing-plan.md.
+**Next steps, in order (none started):**
+1. **Run the server tests** the set-order change touched: `test/content.test.ts`, `test/dashboard.test.ts`, `test/study.test.ts`. They never ran because Postgres.app was closed. `dashboard.test.ts` expects mastered sets in the order A, B, E; this passes only if its fixtures create sets alphabetically. The client tests all pass.
+2. The user checks on the live site: password reset email arrives (Brevo `EMAIL_FROM` must be a verified sender), main flows, favicon and share preview.
+3. Leftovers in Open items, then Phase 13 QA (ask first, per testing-plan.md).
 
-## Content: `docs/research/` is now only the source copy
+## What was built this session
 
-Because the import skips any subject whose slug already exists, **changes to cards now happen in the admin editor**. Editing `docs/research/` no longer reaches the site. A new subject folder would still import by name (`npm run import-content -- --write <slug>`). Each subject's `_subject.md` logs every correction, cut and move.
-
-Imported counts (sets / cards): javascript 17/307, react 14/204, typescript 15/165, DSA 11/143, mongodb 11/138, express 9/126, nodejs 7/100, web-fundamentals 6/94, sql 5/88, developer-tools 5/57, behavioral 6/45, fullstack 4/38, swe-fundamentals 3/38, employment-history 4/36, database-concepts 2/32, workflow-and-testing 3/31, project-deep-dive 2/29, css 2/26, html 1/25, swe-vocabulary 2/25, devops 1/13. `postgresql/` is an empty folder and was not imported.
-
-### What this session changed before the import
-- **Cards with unconfirmed facts (the user's call: drop them, don't verify).** Dropped 3 cards built on one: mongodb "Does next() still need to be called in Mongoose middleware?", express "Which security packages from older Express tutorials need care with Express 5?" and express set 09's large/malformed JSON body card. In 11 core cards only the unconfirmed clause was cut (maxPoolSize default, Express 5 query parser and Node 18, express-mongo-sanitize, libuv max 1024, `--watch` since 18.11, Fiber pointers, styled-components maintenance mode, `@types/react` 19.2, OWASP's Argon2id ranking, the V8 `shift` notes). The user was told and didn't object.
-- **workflow-and-testing:** sets 01 and 02 merged into "Code Quality, Build Tools and Debugging" (11 cards); files renumbered 01–03.
-- **fullstack:** cut "advantages of unit tests" (workflow-and-testing owns testing) and "when you get stuck" (swe-fundamentals keeps "stuck for hours"). Set 03 renamed "Rendering, Performance and Production"; its deploy, Docker and CI/CD cards were cut and "What is DevOps?" moved to devops. The SQL/TypeScript languages claim was kept, since the user builds this site with both.
-- **swe-fundamentals:** "mistake you shipped" reframed as an answer structure with a labeled example.
-- **Template text kept off the site:** placeholders removed from "What would you improve about Naty's Pokédex?" (the user's own sentences kept); dropped the Debí "challenging bug" card, which held only the template prompt. At the user's request, the two company-specific template cards, behavioral "What do you know about our company?" and employment-history "Why this company over your previous non-profit world?", were moved out of their sets into each `_subject.md`, so they never import.
+- **Vercel server crash, fixed:** `vercel.json` `server.buildCommand: "rm -rf dist"`. Root cause and how to inspect the bundle are in project-overview (Hosting). The root `package.json` added earlier was useless and was deleted. The client service has `rewrites: [{ source: "/(.*)", destination: "/index.html" }]` for SPA refreshes. `app.ts` sets `trust proxy` in production. Analytics import is `@vercel/analytics/react` (`/next` broke the Vite build).
+- **Repo hygiene:** root `.gitignore` has `node_modules/`, `.vercel` and `.env*`. The Vercel CLI is used through `npx vercel@latest` (global npm installs fail with EACCES on this Mac; don't use sudo). The repo is linked to `naty-9f41/swe-handbook`.
+- **SEO** in `client/index.html`: title "SWE Handbook | Software Engineering Interview Flashcards", 159-character description, robots, theme-color `#0f0f0f`, color-scheme, Open Graph and Twitter tags with absolute `https://swe-handbook.vercel.app/og-image.png` URLs. `client/public/`: `favicon.svg` (green `#20b621` `{}` in Roboto Mono Bold, converted to vector paths because favicons can't load web fonts), `apple-touch-icon.png` (180, `{}` on dark), `og-image.png` (1200×630, still shows `{swe}`), `robots.txt` (disallows /admin, /dashboard, /account, /reset-password, /unauthorized, /logout, /api/), `sitemap.xml` (/, /study, /resources, /signup, /login). The home route's tab title is "Interview Prep Flashcards".
+- **Set order = id order** (details in project-overview, List search and sort): `server/models/subjectModel.ts` (both published set queries) and `dashboardModel.ts` use `sets.id`. `server/utils/listOptions.ts` `readListOptions(query, sorts)` now takes the list's sorts, default first: subjects `["name", "sets"]`, admin sets `["added", "name", "cards"]` (`setModel.ts` `ORDER_BY.added` = `sets.id`). Client: `SetSort` includes `"added"` and `DEFAULT_SET_OPTIONS.sort = "added"`; admin `SET_SORTS` starts with "Study order" / "Newest first"; the student `SET_LIST_SORTS` in `features/study/listQuery.ts` starts with "Study order" (`"order"`, filter only, keeping the server's order).
+- **Node pinned:** `"engines": { "node": "22.x" }` in both package.json files, plus a root `.nvmrc` (`22`).
+- **README** rewritten for GitHub visitors: live link, features by role, grade labels (Don't Know, Shaky, Almost, Mastered), Leitner rules, stack table, structure, local setup, scripts, deployment.
+- **Import scripts (local only: git-ignored and untracked, see Open items):** parsing and checks moved to `server/scripts/contentFiles.ts` (`problems`, `parseSubject`, `subjectFolders`, `describeDatabase`, `LIMITS`; `ParsedSet` now has `file`). New `server/scripts/importSets.ts` (`npm run import-sets`) adds a folder's new sets to an existing subject as **published**. It matches the subject by slug or lowercased name, or by `--into=<slug>`. It creates the subject (published) if missing, publishes it if it's a draft, skips sets whose slug or name exist, and stops if two subjects match. Its dry run rolls back.
+- **New deep-dive content:** `docs/research/my-project-deep-dive/03-swe-handbook-build-and-design.md` (14 cards), `04-swe-handbook-data-flow-and-security.md` (14) and `05-swe-handbook-working-with-ai.md` (12), first person, facts checked against the code. **Imported to Neon and published**, after sets 01–02, in `my-project-deep-dive`. `_subject.md` says "# Subject: My Project Deep Dive" to match the site. The user should rewrite them in their own words.
+- **UI:** `features/study/page/SubjectLayout.tsx` sidebar column is `lg:320px`, `xl:380px` (was 260; 380 fits "Software Engineering Fundamentals", measured at 280px of text plus about 94px of padding and caret). `features/auth/components/PasswordField.tsx` Show/Hide button has `tabIndex={-1}`, which applies to every password field.
 
 ## Decisions and their reasons
 
-- **Every personal subject is public** (project-deep-dive, employment-history, behavioral): the user wants them on the site. `PERSONAL` in `server/scripts/importContent.ts` is now `string[] = []`, kept so a subject can be held back later. (Rejected: keeping them local or building a "private to creator" feature.)
-- **"older-adult website"** in employment-history is what the user intended; it is not a guess.
-- **"Junior" means landing a first developer job**: fundamentals and explaining your own code, not system design or advanced DSA. Saved in the `flashcard-content-rules` memory.
-- Earlier content rules still apply: no duplicate questions across subjects (search **every** subject), each subject in its own folder, PostgreSQL cards in `sql/`, TS/React typing cards in typescript, personal subjects keep the user's own words.
-- Gap ideas not taken up: 1–2 React 19 cards, an OAuth card, 3–4 "build a feature end to end" cards. Offer once; don't push.
+- **Sets ordered by id, not `created_at`:** the import inserts every set in one transaction with the same `now()`, so ids are the only reliable file order. Subjects stay A–Z. (Rejected for now: an editable `position` column; only needed to insert a set mid-subject.)
+- **Admin and student set lists default to "Study order"**, so admins see what students see.
+- **Show/Hide out of the Tab order** (user): Tab goes input to input. Trade-off told to the user: keyboard-only users can't reach it.
+- **Sidebar 380px** matches the user's screenshot; 320px from 1024 to 1279px protects the content column.
+- **Favicon is `{}`, not `{swe}`** (user): `{swe}` was unreadable at 16px.
+- **Publishing in bulk:** the user ran `UPDATE subjects/sets SET status='published' WHERE status='draft'` in Neon's SQL Editor. That editor runs the whole script at once, so BEGIN/ROLLBACK can't be used to preview.
 
 ## Open items
 
-- **Set order:** admin lists sort sets alphabetically, not by file number. Undecided whether to change it.
-- **The user's review items** (each also in its `_subject.md`), now fixed in the admin:
-  - behavioral: five-words card in second person; "outside of COVID" wording; near-duplicate pairs.
-  - employment-history: the director's quote was cut from the proudest-accomplishment answer; timelines don't match; 7 "How did you…" cards give takeaways, not the how.
-  - project-deep-dive: the Debí bug card needs a real story to come back; the embed-vs-reference contradiction across Debí cards.
-- **Deployment checklist leftovers:** production env vars on Vercel (`NODE_ENV`, a new `JWT_SECRET`, `DATABASE_URL`, `CLIENT_ORIGIN`, `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, `EMAIL_FROM`; check whether `VITE_API_URL` and the cross-site cookie concern still apply with `/api` on the same origin); Neon `sslmode`; README; `npm run create-admin` on Neon if not done (the import found an admin, so one exists; never run the seed there); rate limiting by user; optional code splitting for the >500 kB chunk.
-- **Untested:** `importContent.ts` (it ran successfully against Neon), plus the client list in history.md.
+- **Personal subject folders renamed** (2026-12-12): `docs/research/` and `docs/raw/` now use `my-project-deep-dive`, `my-behavioral-interview-practice` and `my-employment-history`, and their `_subject.md` names match the site, so both import scripts skip or extend the right subjects (dry runs confirmed). The three import files in `server/scripts/` are git-ignored and untracked (`git rm --cached`, staged for the user's commit); the README row for import-content was removed.
+- **og-image.png** still shows `{swe}`; offered to switch it to `{}`, no answer.
+- **Hard-coded domain** `swe-handbook.vercel.app` in index.html, robots.txt and sitemap.xml: update if a custom domain (`swehandbook.diapr.org`) is added, along with `CLIENT_ORIGIN`.
+- **Deployment leftovers:** Neon `sslmode=verify-full`; rate limits are in memory per serverless instance (a shared store like Upstash later); submit the sitemap to Google Search Console; code splitting done (see Lazy routes below); Study could be made lazy too.
+- **Earlier review items** (my-behavioral-interview-practice, my-employment-history, my-project-deep-dive wording; the fullstack/devops overlap; the agents' unsure notes in each `_subject.md`) are now edited in the admin, not in files.
+- **Lazy routes (2026-12-12, late):** every student page (Dashboard, Account, all Test pages) and every admin page loads through `router/lazyPage.tsx` (function-form `lazy`, page + loader in parallel; the object form broke tests because React Router empties the object after loading). Study, Resources, auth pages and layouts stay in the main bundle. Main JS 568 → 326 kB (plus a 105 kB vendor chunk); no chunk-size warning. Spinners: `ScreenSpinner` (min-h-dvh, centered) for AuthProvider and Logout, `PageSpinner` (60dvh, centered) for every HydrateFallback.
+- **Untested:** `importContent.ts`, `importSets.ts`, `contentFiles.ts`; the new "added" sort and Study order options; set id ordering in the student queries; the earlier client list in history.md. Batch these when the user asks.
+- DSA raw files are in `docs/raw/data-structures-and-algorithms/`, but DSA (11 sets) is already imported; ask before doing more there.
 
 ## Working with this user
 
-- They make the calls quickly and want them carried out, not re-argued ("drop those cards", "no need for dry run"). Present the facts and a recommendation once, then do what they choose. "Address anything else as you see best fit" means decide and report each decision clearly.
-- When they paste Quizlet sets and say "send an agent": save the paste word for word to `docs/raw/<slug>/`, brief one `quizlet-transformer` agent tightly, report sets, counts, cuts, fixes and decisions needed. When they ask Claude to write a subject: do it in the main thread, check overlap, verify version facts, run the limits/duplicates check.
-- Limits/duplicates check: a small Node script that reads every `docs/research/*/NN-*.md` and checks name ≤60, description ≤200, question ≤300, answer ≤1000, ≤30 cards a set, and identical questions across subjects. Rewrite it if the scratchpad is gone.
-- They commit themselves: re-read `git status` and files before overwriting. Write commit messages if asked; never run git add or commit.
+- They decide quickly and want it carried out; present facts and one recommendation, then do it. When they say "implement", don't stop to re-confirm approved pieces.
+- They commit themselves. Give a commit message in their style: one long paragraph of past-tense sentences. Never run git add or commit unless asked; `git rm` on a stray file was fine when they agreed.
+- They paste Vercel logs and screenshots. Use the Vercel CLI (`npx vercel@latest`, already logged in and linked) to read logs and build locally instead of asking for pastes. Production database reads are fine with a scratch `.mts` script run by `npx tsx` (CommonJS `.ts` fails on top-level await). Writes to Neon only when asked (the import-sets run was asked for).
+- Before changing an existing test because behavior changed on purpose, say so in the report.
+- Give short status lines during long work; they ask "what's the update?" when Claude goes quiet.
 - Memory files: `flashcard-content-rules`, `review-piece-by-piece`, `tests-only-on-request`, `user-does-browser-checks`, `keep-auth-tests`.
 
 ## Verification status
 
-2026-12-12, after midnight:
+2026-12-12, late evening, on commit `4e928be` (clean tree):
 - `client/`: `npx tsc -p .`, `npm run lint` and `npm run build` pass (the build warns about a >500 kB chunk).
-- `server/`: `npx tsc --noEmit -p .` passes (the server has no lint script).
-- `npm run import-content -- --write` against Neon: added 130 sets and 1,760 cards as drafts, no errors.
-- All set files passed the limits and duplicates check before the import. No tests were run.
+- `server/`: `npx tsc --noEmit -p .` passes.
+- Client tests run this session: auth, account, study, test, router, list query and admin content (600+ tests), all passing.
+- Server tests: **not run** (Postgres.app closed); see Next steps 1.
+- Live: `/api/v1/health` 200; `/api/v1/subjects` lists 21 published subjects; `my-project-deep-dive` returns its 5 sets in file order.

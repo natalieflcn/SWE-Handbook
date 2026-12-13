@@ -1,6 +1,6 @@
 import CheckList from "./CheckList";
 import FeatureIntro from "./FeatureIntro";
-import ReportCardPreview from "./ReportCardPreview";
+import DashboardFlipCard from "./DashboardFlipCard";
 
 function HomePageDashboard() {
   return (
@@ -13,20 +13,25 @@ function HomePageDashboard() {
             headingId="dashboard-heading"
           >
             <p className="mt-4 text-muted-100">
-              Your dashboard turns test results into a clear picture.
+              Your dashboard turns test results into a clear picture. Every set
+              also keeps its own track record of your scores, times and past
+              attempts.
             </p>
             <CheckList
               items={[
                 "View your average scores per subject",
                 "Analyze your strengths and weaknesses",
                 "Discover the sets worth reviewing next",
+                "Follow each set's track record, attempt by attempt",
               ]}
             />
 
             <p className="mt-7 text-muted-100">Stop guessing what to study.</p>
           </FeatureIntro>
         </div>
-        <ReportCardPreview className="flex-[1_1_440px]" />
+        {/* 445px is about 80% of the width it would grow to beside the
+            text on a wide screen. */}
+        <DashboardFlipCard className="mx-auto max-w-[445px] flex-[1_1_400px]" />
       </div>
     </section>
   );

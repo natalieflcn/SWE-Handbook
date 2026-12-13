@@ -7,7 +7,7 @@ import StudentRoutes from "./StudentRoutes";
 import AdminRoutes from "./AdminRoutes";
 import Logout from "../features/auth/components/Logout";
 import RouteError from "./RouteError";
-import Spinner from "../components/ui/Spinner";
+import { PageSpinner } from "../components/ui/Spinner";
 
 const AppRouter = createBrowserRouter([
   {
@@ -21,7 +21,7 @@ const AppRouter = createBrowserRouter([
         // HydrateFallback shows here while the first page's loader runs on a
         // fresh load (Study routes with a sidebar have their own, inside it).
         errorElement: <RouteError />,
-        HydrateFallback: Spinner,
+        HydrateFallback: PageSpinner,
         children: [...PublicRoutes, ...StudentRoutes],
       },
     ],
@@ -38,7 +38,7 @@ const AppRouter = createBrowserRouter([
         children: [
           {
             errorElement: <RouteError />,
-            HydrateFallback: Spinner,
+            HydrateFallback: PageSpinner,
             children: AdminRoutes,
           },
         ],

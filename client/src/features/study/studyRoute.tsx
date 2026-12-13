@@ -11,7 +11,7 @@ import {
   subjectsLoader,
 } from "./page/loaders";
 import RouteError from "../../router/RouteError";
-import Spinner from "../../components/ui/Spinner";
+import { PageSpinner } from "../../components/ui/Spinner";
 
 // Every Study URL. Used by PublicRoutes, and by the Study tests so they run
 // against the real route tree.
@@ -40,7 +40,7 @@ export const studyRoute: RouteObject = {
           // show in the layout's content column with the sidebar still
           // there. Same for HydrateFallback, on a fresh load.
           errorElement: <RouteError contained />,
-          HydrateFallback: Spinner,
+          HydrateFallback: PageSpinner,
           children: [
             {
               index: true,

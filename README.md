@@ -74,7 +74,7 @@ client/          React app (Vite)
 server/          Express API
   routes/ controllers/ models/   request → handler → SQL
   migrations/    numbered .sql files
-  scripts/       migrate, seed, create-admin, import-content
+  scripts/       migrate, seed, create-admin
   test/          API tests (Supertest)
 docs/devnotes/   roadmap and API design
 vercel.json      deploys client/ and server/ as one Vercel project
@@ -110,7 +110,6 @@ In `client/.env`, set `VITE_API_URL=http://localhost:3000/api/v1` for local deve
 | Where     | Command                  | What it does                                                                                 |
 | --------- | ------------------------ | -------------------------------------------------------------------------------------------- |
 | `server/` | `npm run create-admin`   | Adds an admin account. Sign-up only ever creates students.                                   |
-| `server/` | `npm run import-content` | Validates the flashcard markdown files and imports them as drafts. Add `-- --write` to save. |
 | `server/` | `npm test`               | Runs the API tests against a separate `handbook_test` database.                              |
 | `client/` | `npm test`               | Runs the front-end tests.                                                                    |
 | `client/` | `npm run build`          | Type-checks, then builds for production.                                                     |

@@ -4,8 +4,8 @@
 //
 // The ring spins only when motion is allowed. With reduced motion it stays
 // still, and the visible "Loading" text says what's happening.
-// py-24 by default, so it sits well below whatever is above it; it's used
-// directly as a route's HydrateFallback, which passes no props.
+// py-24 by default, so it sits well below whatever is above it inside a
+// panel or list. Whole pages use PageSpinner or ScreenSpinner below.
 function Spinner({ className = "py-24" }: { className?: string }) {
   return (
     <div
@@ -19,6 +19,18 @@ function Spinner({ className = "py-24" }: { className?: string }) {
       <span className="font-mono text-[13px] text-muted-200">Loading…</span>
     </div>
   );
+}
+
+// A page's first load (a route's HydrateFallback, which passes no props):
+// centered in the space under the nav, not stuck at the top.
+export function PageSpinner() {
+  return <Spinner className="min-h-[60dvh] justify-center" />;
+}
+
+// Before any layout has rendered (the login check when the app opens, and
+// /logout): centered in the whole window.
+export function ScreenSpinner() {
+  return <Spinner className="min-h-dvh justify-center" />;
 }
 
 export default Spinner;

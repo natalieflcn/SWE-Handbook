@@ -1,14 +1,12 @@
 import type { RouteObject } from "react-router";
-import Page from "./Page";
 import { RequireRole } from "./guards";
 import RouteError from "./RouteError";
+import { lazyPage } from "./lazyPage";
 import { testRoute } from "../features/test/testRoute";
-import Dashboard from "../features/dashboard/page/Dashboard";
-import { dashboardLoader } from "../features/dashboard/loader";
-import AccountSettings from "../features/account/page/AccountSettings";
 
 // Children of "/" that only logged-in students can see.
 // Study and resources are shared with guests, so they live in PublicRoutes.
+// Every page here is lazy (see lazyPage), so guests never download them.
 const StudentRoutes: RouteObject[] = [
   {
     element: <RequireRole role="student" />,
@@ -21,11 +19,13 @@ const StudentRoutes: RouteObject[] = [
         children: [
           {
             path: "dashboard",
-            loader: dashboardLoader,
-            element: (
-              <Page title="Dashboard">
-                <Dashboard />
-              </Page>
+            lazy: lazyPage(
+              "Dashboard",
+              () => import("../features/dashboard/page/Dashboard"),
+              () =>
+                import("../features/dashboard/loader").then(
+                  (m) => m.dashboardLoader,
+                ),
             ),
           },
         ],
@@ -33,10 +33,9 @@ const StudentRoutes: RouteObject[] = [
       testRoute,
       {
         path: "account",
-        element: (
-          <Page title="Account Settings">
-            <AccountSettings />
-          </Page>
+        lazy: lazyPage(
+          "Account Settings",
+          () => import("../features/account/page/AccountSettings"),
         ),
       },
     ],

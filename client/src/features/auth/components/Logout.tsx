@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import ErrorPage from "../../../components/ui/ErrorPage";
-import Spinner from "../../../components/ui/Spinner";
+import { ScreenSpinner } from "../../../components/ui/Spinner";
 import { useHomeLink } from "../../../router/useHomeLink";
 import * as authService from "../services/authService";
 import { useAuth } from "../useAuth";
@@ -32,7 +32,7 @@ function Logout() {
     );
   }, [logout, navigate]);
 
-  if (!failed) return <Spinner />;
+  if (!failed) return <ScreenSpinner />;
 
   return (
     <ErrorPage

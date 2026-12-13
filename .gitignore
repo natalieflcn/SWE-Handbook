@@ -1,3 +1,9 @@
 node_modules
 .vercel
 .env*
+
+# Local-only content import scripts: they read docs/research/ (git-ignored)
+# and write to the production database.
+server/scripts/importContent.ts
+server/scripts/importSets.ts
+server/scripts/contentFiles.ts
