@@ -33,7 +33,11 @@ function readMailtrap() {
   return { host, port, user, pass };
 }
 
-const isProduction = process.env.NODE_ENV === "production";
+// Vercel sets VERCEL_ENV on every deployment ("production" for the live
+// site) and doesn't apply a NODE_ENV set in its dashboard, so either counts.
+const isProduction =
+  process.env.NODE_ENV === "production" ||
+  process.env.VERCEL_ENV === "production";
 // Set by vitest.config.ts.
 const isTest = process.env.NODE_ENV === "test";
 
