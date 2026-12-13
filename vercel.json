@@ -8,7 +8,8 @@
     "server": {
       "root": "server",
       "framework": "express",
-      "entrypoint": "server.ts"
+      "entrypoint": "server.ts",
+      "buildCommand": "rm -rf dist"
     }
   },
   "rewrites": [
