@@ -25,18 +25,19 @@ So the user has started deploying on **Vercel**. Confirm before assuming the hos
 4. **DSA cards:** start the agent only when the user says so. `docs/raw/data-structures-and-algorithms/` now has 14 files. File 14, `14-swe-interview-questions-dsa.md`, was added this session from the "swe interview questions" set. The brief is in history.md.
 5. **Deployment** checklist (below), then Phase 13 QA. Ask first, per testing-plan.md.
 
-## Content in `docs/research/` (git-ignored): 1,441 cards, 19 subjects
+## Content in `docs/research/` (git-ignored): 1,613 cards, 20 subjects
 
 | Subject | Sets | Cards | Notes |
 |---|---|---|---|
 | javascript | 17 | 307 | |
 | react | 14 | 204 | |
 | mongodb | 11 | 139 | |
-| express | 9 | 126 | |
-| nodejs | 7 | 99 | |
+| express | 9 | 128 | |
+| nodejs | 7 | 100 | |
 | web-fundamentals | 6 | 94 | |
+| typescript | 15 | 165 | Written by Claude 2026-12-12 (see `typescript/_subject.md`) |
 | sql | 5 | 88 | **Rebuilt this session** (see below) |
-| developer-tools | 5 | 56 | |
+| developer-tools | 5 | 58 | |
 | behavioral | 6 | 46 | **Personal**, this session |
 | fullstack | 4 | 44 | This session |
 | swe-fundamentals | 3 | 38 | This session |
@@ -44,12 +45,12 @@ So the user has started deploying on **Vercel**. Confirm before assuming the hos
 | database-concepts | 2 | 32 | Theory only |
 | project-deep-dive | 2 | 30 | **Personal** |
 | swe-vocabulary | 2 | 25 | |
-| css | 2 | 24 | |
+| css | 2 | 26 | |
 | html | 1 | 21 | |
 | workflow-and-testing | 3 | 19 | This session: "Tooling, Workflow and Testing" |
 | devops | 1 | 12 | |
 
-`postgresql/` and `typescript/` are empty. Raw files saved this session:
+`postgresql/` is empty. The javascript `_belongs-elsewhere.md` TypeScript card moved into typescript set 01. Raw files saved this session:
 - `raw/fullstack/full-stack-interview-questions.md`
 - `raw/swe-fundamentals/swe-interview-questions.md`
 - `raw/workflow-and-testing/01-workflow.md` and `02-testing.md`
@@ -107,10 +108,7 @@ The 3 SQL cards from `swe-fundamentals/_belongs-elsewhere.md` moved into 01. `sq
     - Timelines don't match across cards.
     - The 7 "How did you…" cards give takeaways, not the actual how.
     - "Why this company" holds a template.
-  - **`_belongs-elsewhere.md` cards still to move:**
-    - fullstack: 2 → css.
-    - swe-fundamentals: 2 → developer-tools.
-    - Its 2 testing cards were already merged into workflow-and-testing.
+  - **`_belongs-elsewhere.md` files are cleared** (2026-12-12): 24 cards were already covered in their target subjects and 7 were moved in (logged in each target's `_subject.md`). Only the DFS/BFS card stays in `javascript/_belongs-elsewhere.md`, for the DSA agent to check against `raw/data-structures-and-algorithms/10-tree-traversal.md`.
 - **Carried over:**
   - fullstack set 03 overlaps devops (Docker, CI/CD).
   - The agents' unsure items in each `_subject.md`.
