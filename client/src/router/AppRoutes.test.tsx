@@ -367,7 +367,7 @@ const card = "1";
 
 describe("tab titles", () => {
   it.each([
-    ["/", "Home"],
+    ["/", "Interview Prep Flashcards"],
     ["/resources", "Resources"],
     ["/login", "Login"],
     ["/signup", "Sign Up"],
@@ -458,7 +458,7 @@ describe("tab titles", () => {
 
   it("has exactly one title and changes it as the user navigates", async () => {
     const { user } = await renderApp("/");
-    await expectTitle("Home");
+    await expectTitle("Interview Prep Flashcards");
 
     await user.click(
       within(mainNav()).getByRole("link", { name: "Resources" }),

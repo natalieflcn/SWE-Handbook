@@ -2,19 +2,67 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Search results. Each page replaces <title> with its own (PageTitle);
+         this one shows until the app loads, and to crawlers that don't run JS. -->
+    <title>SWE Handbook | Software Engineering Interview Flashcards</title>
     <meta
       name="description"
-      content="Flashcards, spaced-repetition study sessions and timed self-tests for software engineering interviews."
+      content="Prepare for software engineering interviews with flashcards, spaced-repetition study sessions and timed self-tests on JavaScript, React, Node.js, SQL and more."
     />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Icons: the tab, and the home screen on iPhone and iPad. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#0f0f0f" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- The preview card when a link is shared (Slack, LinkedIn, iMessage,
+         Discord and X read these). Image URLs must be absolute. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="SWE Handbook" />
+    <meta
+      property="og:title"
+      content="SWE Handbook | Software Engineering Interview Flashcards"
+    />
+    <meta
+      property="og:description"
+      content="Flashcards, spaced-repetition study and timed self-tests for software engineering interviews."
+    />
+    <meta property="og:url" content="https://swe-handbook.vercel.app/" />
+    <meta
+      property="og:image"
+      content="https://swe-handbook.vercel.app/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="SWE Handbook: flashcards, spaced-repetition study and timed self-tests for software engineering interviews."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="SWE Handbook | Software Engineering Interview Flashcards"
+    />
+    <meta
+      name="twitter:description"
+      content="Flashcards, spaced-repetition study and timed self-tests for software engineering interviews."
+    />
+    <meta
+      name="twitter:image"
+      content="https://swe-handbook.vercel.app/og-image.png"
+    />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-    <title>SWE Handbook</title>
   </head>
   <body>
     <div id="root"></div>

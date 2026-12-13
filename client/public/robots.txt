@@ -1,0 +1,11 @@
+# Pages behind a login, or only reached from an email, aren't useful in search.
+User-agent: *
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /account
+Disallow: /reset-password
+Disallow: /unauthorized
+Disallow: /logout
+Disallow: /api/
+
+Sitemap: https://swe-handbook.vercel.app/sitemap.xml

@@ -40,7 +40,7 @@ const PublicRoutes: RouteObject[] = [
       {
         index: true,
         element: (
-          <Page title="Home">
+          <Page title="Interview Prep Flashcards">
             <HomePage />
           </Page>
         ),

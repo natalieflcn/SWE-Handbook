@@ -22,14 +22,15 @@ So the user has started deploying on **Vercel**. Confirm before assuming the hos
 1. **Fix the client build.** `client/src/App.tsx:4` imports `{ Analytics } from "@vercel/analytics/next"`, the Next.js entry, so Vite fails: MISSING_EXPORT for `useParams`, `usePathname` and `useSearchParams` from `next/navigation`. For a Vite React app it should be `@vercel/analytics/react`. This hasn't been proposed to the user yet, so propose it and get their approval first.
 2. **First real import run.** Local Postgres.app first, then Neon. Always dry-run first, then `-- --write`. The user publishes from the admin pages. The full commands are in the previous history.md entry. Before running, settle the **personal-subject question** (Open items): `behavioral` is personal but isn't in the script's `PERSONAL` list.
 3. **The user's review items** from the new subjects (Open items).
-4. **DSA cards:** start the agent only when the user says so. `docs/raw/data-structures-and-algorithms/` now has 14 files. File 14, `14-swe-interview-questions-dsa.md`, was added this session from the "swe interview questions" set. The brief is in history.md.
+4. **DSA cards: done** (11 sets, 143 cards). The user still has to decide whether to trim the 6 added cards listed in `data-structures-and-algorithms/_subject.md`.
 5. **Deployment** checklist (below), then Phase 13 QA. Ask first, per testing-plan.md.
 
-## Content in `docs/research/` (git-ignored): 1,613 cards, 20 subjects
+## Content in `docs/research/` (git-ignored): 1,771 cards, 21 subjects
 
 | Subject | Sets | Cards | Notes |
 |---|---|---|---|
 | javascript | 17 | 307 | |
+| data-structures-and-algorithms | 11 | 143 | quizlet-transformer agent 2026-12-12; set 11 "Solving Coding Interview Problems" written new |
 | react | 14 | 204 | |
 | mongodb | 11 | 139 | |
 | express | 9 | 128 | |
@@ -37,7 +38,7 @@ So the user has started deploying on **Vercel**. Confirm before assuming the hos
 | web-fundamentals | 6 | 94 | |
 | typescript | 15 | 165 | Written by Claude 2026-12-12 (see `typescript/_subject.md`) |
 | sql | 5 | 88 | **Rebuilt this session** (see below) |
-| developer-tools | 5 | 58 | |
+| developer-tools | 5 | 57 | |
 | behavioral | 6 | 46 | **Personal**, this session |
 | fullstack | 4 | 44 | This session |
 | swe-fundamentals | 3 | 38 | This session |
@@ -46,8 +47,8 @@ So the user has started deploying on **Vercel**. Confirm before assuming the hos
 | project-deep-dive | 2 | 30 | **Personal** |
 | swe-vocabulary | 2 | 25 | |
 | css | 2 | 26 | |
-| html | 1 | 21 | |
-| workflow-and-testing | 3 | 19 | This session: "Tooling, Workflow and Testing" |
+| html | 1 | 25 | |
+| workflow-and-testing | 4 | 31 | "Tooling, Workflow and Testing"; set 04 (12 practical testing cards) added by Claude 2026-12-12 |
 | devops | 1 | 12 | |
 
 `postgresql/` is empty. The javascript `_belongs-elsewhere.md` TypeScript card moved into typescript set 01. Raw files saved this session:
@@ -108,7 +109,7 @@ The 3 SQL cards from `swe-fundamentals/_belongs-elsewhere.md` moved into 01. `sq
     - Timelines don't match across cards.
     - The 7 "How did you…" cards give takeaways, not the actual how.
     - "Why this company" holds a template.
-  - **`_belongs-elsewhere.md` files are cleared** (2026-12-12): 24 cards were already covered in their target subjects and 7 were moved in (logged in each target's `_subject.md`). Only the DFS/BFS card stays in `javascript/_belongs-elsewhere.md`, for the DSA agent to check against `raw/data-structures-and-algorithms/10-tree-traversal.md`.
+  - **`_belongs-elsewhere.md` files are cleared** (2026-12-12): 25 cards were already covered in their target subjects and 6 were moved in (logged in each target's `_subject.md`). The DFS/BFS card is now DSA set 07's first card, so every `_belongs-elsewhere.md` is empty.
 - **Carried over:**
   - fullstack set 03 overlaps devops (Docker, CI/CD).
   - The agents' unsure items in each `_subject.md`.
