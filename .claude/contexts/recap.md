@@ -1,61 +1,134 @@
 # Session Recap
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-12 (evening)_
 
-Stable facts and domain rules are in [project-overview.md](project-overview.md) (now including the card content pipeline). The API's design is in [api-design.md](../../docs/devnotes/api-design.md). Older recaps are in [history.md](history.md); the previous one (backend tests, server-unreachable behavior, deployment notes) is the last entry there and its open items still apply. Testing per phase: [testing-plan.md](testing-plan.md); open test questions: [test-todos.md](test-todos.md).
+Stable facts and domain rules are in [project-overview.md](project-overview.md), which covers the card content pipeline and the new `npm run import-content`. The API design is in [api-design.md](../../docs/devnotes/api-design.md). Older recaps are in [history.md](history.md). The previous one, from the content session earlier today, is the last entry there, and its DSA instructions still apply. Testing per phase is in [testing-plan.md](testing-plan.md).
 
 ## Where things stand
 
-The app is built and committed (last commit `74d6d71`, backend tests). This session was **content only**: Claude coordinated `quizlet-transformer` agents that turn the user's Quizlet exports into interview-prep card sets. **No app code changed.** The one uncommitted code change, `server/server.ts` ("Database connected" → "Database connected successfully!"), is the user's own.
+The app is built. The last commit is `74d6d71`, unless the user has since committed the import script. This session was mostly **content work**: Claude ran `quizlet-transformer` agents over the user's pasted Quizlet sets, made a few cross-subject edits itself, and wrote one piece of code, the **import script**.
+
+**Uncommitted when written:**
+- `server/scripts/importContent.ts` (new) and `server/package.json` (the `import-content` script).
+- `.claude/contexts/project-overview.md`.
+- Claude gave the user a commit message. They commit themselves.
 
 **Next steps, in order:**
-1. **DSA:** the user's 13 Data Structures & Algorithms exports are saved in `docs/raw/data-structures-and-algorithms/` (01-big-o … 13-sorts). **Don't start the agent until the user says so.** When they do: one agent, slug `data-structures-and-algorithms`; tell it 4 cards have empty answers (max depth of a binary tree, invert a binary tree, validate a BST, divide and conquer in Merge Sort) and to write them; flag course-specific cards (gift-box/orange-ball recursion example, "node 18/21" traversal, hash table `bolts`/`washers` indexes, `#rInsert`, the "7 address spaces"/"multiply by 23" hash) for generalizing; known errors to fix: heap child/parent formulas are only right for 1-based arrays, "linked lists are trees", "Quick Sort is O(1) space" (O(log n) stack), "O(n²) grows exponentially", "array shift/unshift both O(1) for queues", "Big O = worst case" (it's an upper bound), recursive BST `minValue`.
-2. The user adds the finished cards to Neon through the admin pages.
-3. Gaps Claude suggested (user hasn't answered): **SQL queries/PostgreSQL** (most important; their own app uses raw SQL), TypeScript, testing, deployment basics. `docs/research/postgresql/` and `typescript/` exist but are empty (another session made them).
-4. App items carried over from the previous recap (history.md): fix `server/.env` line 8 if it still reads `Local: DATABASE_URL=` (checked 2026-12-12: no line starts with `Local:` now, so probably fixed), Phase 13 QA, deployment.
+1. **Delete the stray file `client/src/features/auth/pages/AuthPages.test 2.tsx`.** It's untracked, looks like a Finder duplicate, and imports the deleted `mockUsersApi`. It's why `tsc` and `build` fail. Ask before deleting, since it isn't Claude's file.
+2. **First real import run.**
+   - Start Postgres.app, then from `server/` run `DATABASE_URL="postgresql://user@localhost:5432/handbook" npm run import-content -- --write`. The local database already holds the seed's subjects, and the script skips any subject whose slug or name the seed uses.
+   - Then Neon, which `server/.env` points at: dry run first (`npm run import-content`), then `-- --write`.
+   - The user publishes subjects from the admin pages.
+   - The dry run so far reached only the parse and validation stage. Every file in `docs/research/` passes. The database step was never reached because local Postgres was down.
+3. The three import questions the user hasn't answered (see Open items).
+4. **DSA cards:** the raw files are in `docs/raw/data-structures-and-algorithms/`. Start the agent only when the user says so; the brief is in the history.md entry.
+5. **Deployment** (checklist below), then Phase 13 QA (ask first, per testing-plan.md).
 
-## Content built this session (`docs/research/`, counts as of writing)
+## Content in `docs/research/` (git-ignored), 1,365 cards in 19 subjects
 
-| Subject (slug) | Sets | Cards | Notes |
+| Subject | Sets | Cards | Made by |
 |---|---|---|---|
-| react | 14 | 204 | 01–12 concepts; 13–14 "React Scenarios" (State, Events and Forms; Effects, Data Fetching and Performance) from `raw/react/14-react-interview-questions.md` |
-| nodejs | 7 | 102 | |
-| express | 9 | 127 | Express 5 syntax throughout |
-| mongodb | 11 | 139 | |
-| database-concepts | 2 | 33 | general, meant to sit beside a future SQL subject |
-| web-fundamentals | 6 | 94 | grew from the 6 cards the JavaScript run moved there |
-| developer-tools | 5 | 57 | 01–03 git, 04 Postman, 05 Frontend Component Workflow (2 cards: Storybook, Figma-to-component; small on purpose) |
+| javascript | 17 | 307 | this and earlier sessions; set 17 "Common Interview Coding Patterns" is new |
+| react | 14 | 204 | earlier |
+| mongodb | 11 | 139 | earlier |
+| express | 9 | 126 | set 09 "Fixing Broken Express Handlers" is new (scenario cards) |
+| nodejs | 7 | 99 | set 06 Backend Practices; set 07 "Async Patterns in Node Services" is new |
+| web-fundamentals | 6 | 94 | earlier |
+| developer-tools | 5 | 56 | earlier |
+| database-concepts | 2 | 32 | **theory only** now |
+| sql | 1 | 12 | **new this session**: practical SQL, all 4 joins |
+| html | 1 | 21 | this session |
+| css | 2 | 24 | this session |
+| devops | 1 | 12 | this session: deploying, CI/CD, Docker, health checks (moved from nodejs 06), cloud hosting |
+| swe-vocabulary | 2 | 25 | this session: plain-English jargon |
+| project-deep-dive | 2 | 30 | this session: **personal** |
+| fullstack | 4 | 44 | **another session** (Claude only shortened its subject description, 205 → under 200) |
+| swe-fundamentals | 3 | 38 | another session |
+| behavioral | 6 | 46 | another session |
+| employment-history | 4 | 37 | another session; **personal** |
+| workflow-and-testing | 3 | 19 | another session |
 
-Also present, made by **other sessions running at the same time** (don't assume this session made them): javascript (17 sets, 308), html (1, 21), css (2, 24), and "interview questions" merges into nodejs and express (logged in their `_subject.md`). Counts above include those merges.
+`postgresql/` and `typescript/` are empty. **Other Claude sessions write to `docs/` at the same time**, so don't assume a folder you didn't make is yours, and don't edit their subjects beyond small fixes the user approves.
 
-How the raw cards were split: the user's Node/Express/MongoDB course pastes were split by Claude card by card across `raw/nodejs`, `raw/express`, `raw/mongodb`, `raw/database-concepts` and `raw/web-fundamentals` (HTTP, REST, DNS, auth concepts, web attacks went to web-fundamentals). Git and Postman cards went to `raw/developer-tools`.
+Raw files saved this session:
+- `raw/nodejs/05-nodejs-interview-questions.md`
+- `raw/javascript/14-javascript-interview-questions.md`
+- `raw/express/09-express-interview-questions.md`
+- `raw/html/01-…`, `raw/css/01-…`, `raw/database-concepts/03-…`, `raw/devops/01-…`, `raw/swe-vocabulary/01-swe-jargon.md`
+- `raw/project-deep-dive/01-project-interview-questions.md`
 
-`_belongs-elsewhere.md` files remain in express, mongodb, nodejs, web-fundamentals, javascript and react. Claude checked the backend ones: nearly every card is already covered in its target subject, so they were left alone. React's 4 were placed (frontend env vars → javascript set 16, Core Web Vitals → web-fundamentals set 01, Storybook and Figma → developer-tools set 05) and logged in each `_subject.md`.
+## Code architecture (as built this session)
+
+`server/scripts/importContent.ts` (`npm run import-content`):
+- **What it reads:** `docs/research/<slug>/_subject.md` (`# Subject:`, `Description:`) and the `NN-*.md` set files (`# Set:`, `Description:`, `Q:`/`A:` lines). It skips `_belongs-elsewhere.md` and empty folders. The set slug is the file name without `NN-`.
+- **Checks:** names 60 characters, descriptions 200, questions 300, answers 1000, at most 30 cards a set, duplicate set names. It counts characters as Postgres does (`[...text].length`) and lists every problem before exiting 1.
+- **Insert:** one transaction, everything as `draft`, `created_by` = the lowest-id admin. Subjects whose slug or lowercased name already exists are skipped.
+- **Dry run:** without `--write` it runs every insert, then rolls back, so the database's constraints are checked too.
+- **Choosing subjects:** slugs given on the command line import only those. With none, it imports everything except `PERSONAL = ["project-deep-dive", "employment-history"]`.
+- **Where it runs:** on the user's machine only, because `docs/` is git-ignored. It uses `import.meta.dirname` and runs through `tsx`.
+- **Tests:** none yet, so it's on the untested list.
 
 ## Decisions and their reasons
 
-- **One agent per subject; several can run in parallel.** When related subjects run together, give every agent the same **ownership map** (which subject owns which topics) so they don't write the same cards. Claude reviews across subjects afterwards.
-- **Duplicates across sets and subjects are fine; never within one set** (user, 2026-12-12).
-- **Interview-question sets get merged into the subject's topic sets, not a separate "interview prep" section** (the site is already interview prep; separate sets would repeat topics). **Scenario questions** ("A child re-renders when…", "How would you fix…") go in their own "<Subject> Scenarios: …" sets at the end (user approved for React).
-- **Re-running a subject that already has sets:** tell the agent to fold new cards into the existing sets, merge same-question cards, append to `_subject.md`, and split sets past 30, not rebuild.
-- **Don't send cards to an agent until the user says so**; some messages say "send right away".
-- Cards that fit no subject → a new subject (`developer-tools` was created at the user's request).
-- Agents exceeded the ~10% additions guideline (20–25%) where raw material was thin; the user didn't object. Each `_subject.md` lists additions and "Unsure" items (e.g. Mongoose 9 dropping `next()`, Express 5 query parser, `express-mongo-sanitize`/`hpp` with Express 5, Tailwind v4 dark mode, Postman UI labels, styled-components maintenance mode).
-- Claude told the user honestly that it has read the raw cards and question lines but not most finished answers; offered to spot-check high-value sets (Web Fundamentals authentication, React effects). Not taken up yet.
+- **No duplicate questions across subjects** (user, 2026-12-12). This **reverses** the earlier "duplicates across subjects are fine" note in history.md. Keep one copy in the subject that owns the topic, and fold the other copy's extra detail into it.
+  - Done today: callback-async kept in javascript 09, semver in nodejs 04, 401 vs 403 in web-fundamentals 04, dependencies vs devDependencies in nodejs 04.
+  - `grep -h "^Q: " docs/research/*/[0-9]*.md | sort | uniq -d` prints nothing. It also prints nothing when case and punctuation are ignored.
+- **Each subject's cards live in its own folder** (user). A Node.js interview list's web or Express cards aren't copied into nodejs; they're placed in, or cut against, their own subject. The user also rejected moving more cards into nodejs: only the signup/login card moved there, from web-fundamentals, into nodejs set 06.
+- **database-concepts is theory; SQL is its own subject** (user). Practical SQL went to `sql/`, including the old database-concepts set 03, the credentials card and the join card, rewritten to cover INNER, LEFT, RIGHT and FULL. It also has an added "users who never placed an order" card. The user wants all 4 join types covered.
+- **Every card must fit a modern junior developer interview** (user). Tell every agent this, along with the modern defaults: async/await, ESM, Express 5, Zod, `fs/promises`, `structuredClone`, WCAG 2.2.
+- **New subjects:** html, css, sql, devops ("Deployment and DevOps"), swe-vocabulary (short plain-English definitions, about 200–450 characters), and project-deep-dive. In the user's words, project-deep-dive is "strictly for me".
+- **Project deep dive format:**
+  - The user's own words are kept. Answers of 1000 characters or fewer stay word for word, apart from typo fixes.
+  - Only the 7 answers over 1000 characters were trimmed, into inline `•` points, keeping every fact in order.
+  - Answers display as one plain-text line, so real line breaks and bullets don't render.
+  - These cards are not fact-checked or deduplicated. Two cards still hold template text that the user should fill in (see its `_subject.md`).
+- **Bulk import instead of typing cards into the admin pages:** 1,365 cards is too many by hand. Claude recommended the script and the user said "yes, write the script".
+- **Ownership when agents run in parallel:** give each agent the folders it may write to. Tell it to put cards that belong to a busy folder in its own `_belongs-elsewhere.md`, and fold those in afterwards.
 
 ## Open items
 
-- Spot-check offer above, unanswered.
-- Gap subjects (SQL, TypeScript, testing, HTML/CSS accessibility, deployment) suggested; HTML and CSS have since been started by another session.
-- All app open items from the previous recap (in history.md): untested client code list, low-priority test gaps, deployment checklist, `sslmode=verify-full` question, small carried-over items.
+- **Unanswered import questions:**
+  1. Where personal subjects live. Drafts are admin-only, admins can't open Study pages, and published content is public. Options: keep them local, publish them, or build a "private to creator" feature later.
+  2. Set order. Admin lists sort set names alphabetically, so the file-number study order is lost. Prefixing names with numbers was offered and not decided.
+  3. Whether to import the other sessions' subjects, which Claude hasn't reviewed.
+- **Overlap to review:** fullstack set 03 (Docker, CI/CD, deploy, env vars) overlaps devops. The question wording differs, so the duplicate check passes.
+- **Agents' unsure items**, logged in each `_subject.md`:
+  - express-mongo-sanitize status
+  - body-parser `err.type` names
+  - Mongoose default `maxPoolSize` of 100
+  - Atlas IP access wording in devops
+  - the `prefers-reduced-motion` card's two answers
+  - WCAG contrast wording
+  - `:user-invalid` support
+- **Deployment checklist** (carried over; nothing has been decided yet):
+  - Pick a host: Render or Railway run `server.ts` as is, while Vercel would need a serverless setup.
+  - Production environment variables: `NODE_ENV=production`, a new `JWT_SECRET`, `DATABASE_URL`, `CLIENT_ORIGIN`, `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, `EMAIL_FROM`, and `VITE_API_URL` for the client.
+  - Turn on `trust proxy`.
+  - Serve the frontend and API from one site for the cookies, maybe `swehandbook.diapr.org`.
+  - The `sslmode=verify-full` question for the Neon connection string.
+  - Write the README.
+  - Run `npm run create-admin` on Neon. Never run the seed there.
+  - Carried over: rate limiting by user, and the small items in the history.md entry.
+- **Untested:** `importContent.ts`. The earlier untested client list in history.md also still applies.
 
 ## Working with this user
 
-- **Content work:** they paste Quizlet sets as `// title` + `Question? - Answer` blocks, often several per message and mid-task. Save each verbatim to `docs/raw/<slug>/NN-<title-slug>.md` with a `// Title` first line, numbered in order, then wait for "send it". Brief agents tightly (known errors, course specifics to generalize, ownership map, existing sets to keep) and run them in the background; report each result in a short table plus corrections, cuts, additions and what needs their decision.
-- They ask "is this useful for interviews?" style questions: answer honestly about what Claude has and hasn't verified.
-- Everything from the previous recap's "Working with this user" still applies (in history.md): Claude writes, they approve; explain SQL line by line; tests and agents only when asked; they do browser checks; they commit themselves (no `git add`/commit/`git mv`); terse answers, recommend rather than survey; keep security proportionate; don't use their Gmail externally.
-- **Shell:** zsh, so unquoted globs that match nothing abort the command (use `ls | grep` or check existence first).
+- They paste Quizlet sets mid-task and say "send an agent". Save the paste word for word to `docs/raw/<slug>/NN-<name>.md` (first line `// Title`), brief one `quizlet-transformer` agent tightly, and run it in the background.
+  - A tight brief covers known errors, which folders it may write to, the no-duplicates rule, the junior-interview standard, and incremental merge versus fresh build.
+  - Report each result briefly: sets and counts, main fixes, cuts, and what needs their decision.
+- When they send a mid-task message to a running agent, relay it with SendMessage.
+- They interrupt to ask "what are you focused on?" when Claude goes quiet. Give short status lines during long work.
+- They commit themselves: write the commit message, and don't run git add or commit.
+- Ask before deciding things that are theirs, such as moving many cards or where personal content lives. Use defaults and state them when they say "continue everything".
+- Everything from the previous recaps' "Working with this user" still applies (history.md): Claude writes and they approve; explain SQL line by line; tests and agents only when asked; they do browser checks; terse answers that recommend rather than survey.
+- The memory file `flashcard-content-rules.md` holds the content rules.
 
 ## Verification status
 
-2026-12-12, at `74d6d71` plus the user's one-line `server/server.ts` change: `client/` `npx tsc -p .`, `npm run lint` and `npm run build` **pass** (chunk-size warning as before). No tests run this session (no code changed).
+2026-12-12 evening, `client/`:
+- **`npx tsc -p .` fails, and so does `npm run build`.** The only error is in the stray untracked `src/features/auth/pages/AuthPages.test 2.tsx` (TS2307, `../mockUsersApi`). Deleting that file should make both pass, as they did this morning.
+- `npm run lint` passes.
+
+`server/`: `npx tsc --noEmit -p .` passes, including `importContent.ts`.
+
+No tests were run.
