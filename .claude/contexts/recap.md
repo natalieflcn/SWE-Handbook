@@ -15,13 +15,13 @@ The app is built, connected end to end and **deployed on Vercel** at `https://sw
 The working tree was clean when this was written (`docs/` is git-ignored).
 
 **Next steps, in order:**
-1. **First real import run** of the cards. Local Postgres.app first, then Neon. Always dry-run, then `-- --write`. Commands are in the history.md entries from 2026-12-12. Settle the personal-subject question first (Open items).
+1. **Imported to Neon (2026-12-12):** all 21 subjects, 130 sets, 1,760 cards, all as drafts (user skipped the dry run and the local import). Next: publish them from the admin pages. Re-running the import skips subjects whose slug already exists, so a changed card is now edited in the admin, not in `docs/research/`.
 2. **The user's review items** in the subjects' `_subject.md` files (Open items).
 3. **Deployment checklist** leftovers (Open items), then Phase 13 QA. Ask first, per testing-plan.md.
 
-## Content in `docs/research/` (git-ignored): 1,762 cards, 21 subjects
+## Content in `docs/research/` (git-ignored): 1,760 cards, 21 subjects
 
-**Second pass (2026-12-12):** cards with unconfirmed facts dropped or trimmed, workflow-and-testing sets 01 and 02 merged, fullstack overlaps cut, project-deep-dive made public. Each change is logged in its subject's `_subject.md`. A backup of the folder before this pass is in the session scratchpad (temporary). Counts below are from before it: mongodb 138, express 126, fullstack 36 (sets 8/8 in 03/04), devops 13, workflow-and-testing 3 sets, project-deep-dive 29.
+**Second pass (2026-12-12):** cards with unconfirmed facts dropped or trimmed, workflow-and-testing sets 01 and 02 merged, fullstack overlaps cut, project-deep-dive made public. Each change is logged in its subject's `_subject.md`. A backup of the folder before this pass is in the session scratchpad (temporary). Counts below are from before it: mongodb 138, express 126, fullstack 38 (sets 8/8 in 03/04), devops 13, workflow-and-testing 3 sets, project-deep-dive 29. The template cards "What do you know about our company?" (behavioral) and "Why this company over your previous non-profit world?" (employment-history) were moved out of their sets into each `_subject.md`, so they never import.
 
 | Subject | Sets | Cards | Notes |
 |---|---|---|---|
@@ -67,10 +67,10 @@ The working tree was clean when this was written (`docs/` is git-ignored).
 
 ## Open items
 
-- **Import:** project-deep-dive is public (user's call); `PERSONAL` in `server/scripts/importContent.ts` is now employment-history and behavioral, which stay out until the user reviews them. Still open: set order (admin lists sort sets alphabetically).
+- **Import:** project-deep-dive is public (user's call); employment-history and behavioral are public too (user's call); `PERSONAL` in `server/scripts/importContent.ts` is now empty, so every subject imports. "older-adult" in employment-history is confirmed as intended. Still open: set order (admin lists sort sets alphabetically).
 - **The user's review items**, each logged in its subject's `_subject.md`:
   - behavioral: five-words card in second person; company card is a template; "outside of COVID" wording; near-duplicate pairs.
-  - employment-history: director's quote cut from the proudest-accomplishment answer; "older-adult" is a guess for "user-adult"; timelines don't match; 7 "How did you…" cards give takeaways, not the how; "Why this company" is a template.
+  - employment-history: director's quote cut from the proudest-accomplishment answer; timelines don't match; 7 "How did you…" cards give takeaways, not the how; "Why this company" is a template.
 - **Deployment checklist leftovers** (host is Vercel for both client and server; `trust proxy` is done):
   - Production env vars on Vercel: `NODE_ENV`, a new `JWT_SECRET`, `DATABASE_URL`, `CLIENT_ORIGIN`, `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY`, `EMAIL_FROM`. With `/api` on the same origin, check whether `VITE_API_URL` and the cross-site cookie concern still apply before raising them.
   - Neon `sslmode`; README; `npm run create-admin` on Neon (never run the seed there); rate limiting by user.

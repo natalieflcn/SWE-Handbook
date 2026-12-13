@@ -38,8 +38,9 @@ describe("menus", () => {
     ]);
   });
 
-  it("lists the set sorts with name and questions keys", () => {
+  it("lists the set sorts, study order first, with name and questions keys", () => {
     expect(SET_LIST_SORTS.map((o) => [o.label, o.sort, o.direction])).toEqual([
+      ["Study order", "order", "asc"],
       ["Name A–Z", "name", "asc"],
       ["Name Z–A", "name", "desc"],
       ["Most questions", "questions", "desc"],

@@ -5,10 +5,11 @@ import type { FlashcardSet, Subject } from "./types";
 // The search and Sort menus over the student subject and set lists (/study,
 // /test and each subject's page). The same choices as the admin lists, with
 // "questions" for a set's size, as the student pages call them. The first
-// option is the default.
+// option is the default: subjects A–Z, and sets in study order, the order
+// the server sends them in (the order they were added).
 
 export type SubjectListSort = "name" | "sets";
-export type SetListSort = "name" | "questions";
+export type SetListSort = "order" | "name" | "questions";
 
 export const SUBJECT_LIST_SORTS: SortOption<SubjectListSort>[] = [
   { sort: "name", direction: "asc", label: "Name A–Z" },
@@ -18,6 +19,7 @@ export const SUBJECT_LIST_SORTS: SortOption<SubjectListSort>[] = [
 ];
 
 export const SET_LIST_SORTS: SortOption<SetListSort>[] = [
+  { sort: "order", direction: "asc", label: "Study order" },
   { sort: "name", direction: "asc", label: "Name A–Z" },
   { sort: "name", direction: "desc", label: "Name Z–A" },
   { sort: "questions", direction: "desc", label: "Most questions" },
@@ -68,6 +70,11 @@ export function searchSets(
   sets: FlashcardSet[],
   { query, sort, direction }: ListOptions<SetListSort>,
 ): FlashcardSet[] {
+  // Study order: only filter, keeping the server's order.
+  if (sort === "order") {
+    const q = query.trim().toLowerCase();
+    return sets.filter((set) => set.name.toLowerCase().includes(q));
+  }
   return searchAndSort(
     sets,
     query,

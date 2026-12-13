@@ -1,231 +1,136 @@
-# MERN Handbook
+# SWE Handbook
 
-A SWE full-stack interview preparation platform designed to help aspiring software engineers, like myself, strengthen their technical knowledge through structured learning, active recall, spaced repetition, and performance tracking.
+**Live site:** [swe-handbook.vercel.app](https://swe-handbook.vercel.app)
 
-## Overview
+SWE Handbook is a flashcard app for software engineering interview prep. It combines Leitner spaced-repetition study sessions with timed, self-graded tests, and keeps a record of every test so you can see which topics need more work.
 
-SWE Handbook is an interactive learning platform built to help developers prepare for SWE full-stack software engineering interviews.
+I built it to prepare for my own junior full-stack interviews. It's a full-stack TypeScript project: React on the front end, and an Express REST API over PostgreSQL written in raw SQL, with no ORM.
 
-The application organizes technical concepts into hierarchical flashcard collections, allowing users to study individual topics, test their understanding, and track their progress over time.
+## Features
 
-Unlike traditional flashcard applications, SWE Handbook combines the Leitner spaced-repetition system with self-assessed performance tracking to help users identify knowledge gaps and prioritize areas that require additional attention.
+### Guests
 
-The platform offers three experiences:
+- **Study** any published flashcard set without an account, using Leitner study sessions.
+- **Resources:** a curated list of documentation, tutorials and job boards.
 
-- **Guest:** Explore the platform, practice publicly available flashcard sets, and discover external learning resources and job opportunities.
-- **Authenticated User:** Review flashcard sets, take recorded assessments, track performance, and review historical results.
-- **Administrator:** Manage learning content, oversee users, and analyze platform-wide learning statistics.
+Guest progress isn't saved.
 
-## Core Features
+### Students (signed in)
 
-### 1. Guest Experience
+- **Study Mode:** Leitner sessions. Cards you graded low in your latest test come back sooner (see [the Leitner system](#spaced-repetition-the-leitner-system)). Study sessions don't affect test scores.
+- **Test Mode:** a shuffled pass through a set, where each card appears once. You reveal the answer when you're ready or when the timer runs out (30, 60 or 90 seconds a card), then grade yourself. Each set has a Track Record panel and a paginated test history.
+- **Dashboard:** your overall average, questions answered and mastered, strongest and weakest subject, sets that need review, mastered sets, a subject overview, test and study streaks, and activity calendars.
+- **Account settings:** change your name, email or password, or delete your account. Forgotten passwords are reset through an emailed link.
 
-Visitors can explore the platform without creating an account.
+**Self-grading scale:**
 
-- **Home:** Introduction to the platform, its purpose, and how it works.
-- **Study:** Access publicly available flashcard sets and practice using the Leitner system.
-- **Resources:** Browse curated educational resources, documentation, tutorials, and software engineering job boards.
+| Grade | Label      | Meaning                                                       |
+| ----- | ---------- | ------------------------------------------------------------- |
+| 1     | Don't Know | I can't explain the concept.                                  |
+| 2     | Shaky      | I understand it but can't recall it reliably.                 |
+| 3     | Almost     | I know it but don't yet explain it in proper technical terms. |
+| 4     | Mastered   | I can explain it accurately in proper technical terms.        |
 
-Guest progress is not recorded outside of the session and does not contribute to authenticated user analytics.
+### Admins
 
-### 2. Authenticated User Experience
+- **Content management:** content is organized as subjects, which contain flashcard sets, which contain cards. Admins create, edit, publish, unpublish and delete all three. New content starts as a draft, which only admins can see, and publishing makes it public. Each list can be searched, sorted and paged.
+- **Users:** a list of students and admins, and each student's profile with their activity and test history.
+- **Admin dashboard:** student totals, the platform-wide average score, popular sets, sets students struggle with, the most-missed questions, the most active and newest students, and how many cards each admin has created.
 
-Registered users receive access to personalized learning tools and performance analytics.
+Every permission is enforced on the server, not just hidden in the UI.
 
-#### Dashboard
+## Spaced repetition: the Leitner system
 
-A centralized overview of learning progress and performance.
+Study Mode uses an adapted Leitner system. Each grade puts the card in a box, and lower boxes come back sooner:
 
-Planned metrics include:
+- **Grade 1 → Box 1:** drawn 3 times as often as a Box 3 card.
+- **Grade 2 → Box 2:** drawn twice as often as a Box 3 card.
+- **Grade 3 → Box 3:** comes back last.
+- **Grade 4:** mastered; it doesn't come back this session.
 
-- Average self-assessment score across completed tests.
-- Average score by subject and flashcard set.
-- Strongest and weakest technical concepts.
-- Questions with consistently low assessment scores.
-- Historical performance and improvement trends.
-- Total questions reviewed and mastered.
-- Calendar displaying Testing streak.
-- Recommended flashcard sets to review.
-- Test history and recent activity.
+After each answer, the next card is drawn at random from the remaining cards, weighted by box. The card you just answered is skipped unless it's the only one left. Each card can be answered at most 3 times a session, and the session ends when every card is mastered or has reached that limit.
 
-#### Study Mode
+When you're signed in, each card starts in the box that matches your latest test grade for it, with grade 4 placed in Box 3. For guests, and for cards you haven't been tested on, every card starts in Box 1.
 
-An unrestricted learning experience for reviewing technical concepts.
+## Tech stack
 
-- Navigate through flashcards and review concepts without taking an assessment.
-- Engage in a study session to practice flashcards sets using the Leitner system (initialized based on existing test scores, if available).
+| Area      | Tools                                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------------------ |
+| Front end | React 19, TypeScript, Vite, React Router 7 (data router with loaders), Tailwind CSS 4, React Hook Form |
+| Back end  | Node.js 22, Express 5, TypeScript, REST API under `/api/v1`                                            |
+| Database  | PostgreSQL with raw, parameterized SQL through `pg`, and plain-SQL migrations                          |
+| Auth      | JWT in an `httpOnly` cookie, bcrypt password hashing, role-based access (student / admin)              |
+| Security  | Helmet, rate limiting on the API, login and password resets, server-side input validation              |
+| Email     | Nodemailer, with Brevo in production and Mailtrap in development                                       |
+| Testing   | Vitest and React Testing Library (client), Vitest and Supertest against a test database (server)       |
+| Hosting   | Vercel (front end and API as one project), Neon (PostgreSQL)                                           |
 
-Study Mode does not influence assessment scores or performance statistics.
+## Project structure
 
-#### Test Mode
+```
+client/          React app (Vite)
+  src/features/  one folder per feature: auth, study, test, dashboard, admin, …
+  src/services/  apiClient.ts, the only place that calls fetch
+server/          Express API
+  routes/ controllers/ models/   request → handler → SQL
+  migrations/    numbered .sql files
+  scripts/       migrate, seed, create-admin, import-content
+  test/          API tests (Supertest)
+docs/devnotes/   roadmap and API design
+vercel.json      deploys client/ and server/ as one Vercel project
+```
 
-An assessment experience designed to evaluate knowledge retention.
+## Running it locally
 
-- Select a subject and flashcard set.
-- Generate a shuffled selection of questions, each flashcard only appearing once during the session (in contrast to Study Mode).
-- Reveal answers after attempting to recall the concept or after timer expires (~30s or self-selected).
-- Self-assess each response using our four-point grading scale.
-- Save completed test sessions and individual question responses.
-- Update progress based on self-assessment results.
+You need **Node.js 22** (there's an `.nvmrc`) and **PostgreSQL**. I use Postgres.app on macOS.
 
-**Self-assessment scale:**
+**1. The API**
 
-| Score | Assessment                          | Description                                                                   |
-| ----- | ----------------------------------- | ----------------------------------------------------------------------------- |
-| 1     | Don't understand                    | I cannot explain the concept.                                                 |
-| 2     | Understand, not memorized           | I understand it but cannot recall it reliably.                                |
-| 3     | Memorized, needs better terminology | I understand and remember it but lack proper technical jargon.                |
-| 4     | Mastered                            | I can accurately explain the concept using appropriate technical terminology. |
+```bash
+cd server
+npm install
+cp .env.example .env    # set DATABASE_URL and JWT_SECRET (openssl rand -hex 32)
+npm run migrate         # create the tables
+npm run seed            # optional: sample content and two demo logins
+npm run dev             # http://localhost:3000
+```
 
-Every completed test contributes to the user's historical performance data.
+**2. The front end**, in a second terminal:
 
-### 3. Administrator Experience
+```bash
+cd client
+npm install
+npm run dev             # http://localhost:5173
+```
 
-The administrator has access to content management and platform analytics.
+In `client/.env`, set `VITE_API_URL=http://localhost:3000/api/v1` for local development.
 
-#### Content Management
+### Useful scripts
 
-Organize technical knowledge into a hierarchical structure:
+| Where     | Command                  | What it does                                                                                 |
+| --------- | ------------------------ | -------------------------------------------------------------------------------------------- |
+| `server/` | `npm run create-admin`   | Adds an admin account. Sign-up only ever creates students.                                   |
+| `server/` | `npm run import-content` | Validates the flashcard markdown files and imports them as drafts. Add `-- --write` to save. |
+| `server/` | `npm test`               | Runs the API tests against a separate `handbook_test` database.                              |
+| `client/` | `npm test`               | Runs the front-end tests.                                                                    |
+| `client/` | `npm run build`          | Type-checks, then builds for production.                                                     |
 
-- **Subjects:** Broad languages, technologies, and technical disciplines.
-- **Flashcard Sets:** Individual topics belonging to a subject.
-- **Flashcards:** Individual question-and-answer pairs belonging to a set.
+## Deployment
 
-Example:
+The app runs on Vercel as one project with two services, defined in `vercel.json`:
 
-JavaScript → Closures → Individual questions and answers.
+- `/api/*` goes to the Express server. Vercel compiles its TypeScript.
+- Every other path goes to the React app, and unknown paths fall back to `index.html` so client-side routes work on refresh.
 
-Administrators can:
+The front end and the API share one domain, so the login cookie works without cross-site settings.
 
-- Create, edit, publish, unpublish, and organize subjects.
-- Create and manage flashcard sets.
-- Create, edit, and delete flashcards.
-- Control which content is publicly accessible.
-- Maintain and update learning materials.
+The production database is on Neon. The server reads these environment variables, which are set in Vercel: `DATABASE_URL`, `JWT_SECRET`, `CLIENT_ORIGIN`, `BREVO_SMTP_LOGIN`, `BREVO_SMTP_KEY` and `EMAIL_FROM`. The client reads `VITE_API_URL`, which is `/api/v1` in production.
 
-#### User Management
+## Future ideas
 
-- View registered users.
-- View individual user activity and progress.
-- Monitor assessment history.
-- Manage user account status and roles.
-
-#### Platform Analytics
-
-View aggregated information about how users interact with the application.
-
-Potential metrics include:
-
-- Total registered users.
-- Active users.
-- Most popular subjects and flashcard sets.
-- Average assessment scores across users.
-- Most frequently missed questions.
-- Subjects with the lowest average scores.
-- User improvement trends over time.
-
-Administrator access and permissions must be enforced on the backend.
-
-## Spaced Repetition: Leitner System
-
-SWE Handbook uses an adapted Leitner system in Study Mode to prioritize flashcards based on a user's self-assessed understanding.
-
-Each grade places the card in a review box. Lower boxes mean weaker understanding, so those cards come back sooner:
-
-- **1 → Box 1:** comes back soonest (drawn 3 times as often as a Box 3 card).
-- **2 → Box 2:** comes back sooner than Box 3 (drawn twice as often as a Box 3 card).
-- **3 → Box 3:** comes back last.
-- **4:** Card is mastered and does not appear again this session.
-
-After every answer, the next card is drawn at random from the remaining cards, weighted by box (Box 1 ×3, Box 2 ×2, Box 3 ×1). The card you just answered is skipped unless it is the only card left. Each card can be answered at most 3 times per session, and the session ends when every card is mastered or has reached that limit.
-
-If authenticated, the system will determine which cards are due for review based on their recent test grade (with grade 4 moved down to Box 3).
-
-Otherwise, the system will default to organizing all flashcards into Box 1.
-
-## Technology Stack
-
-### Frontend
-
-- React
-- TypeScript
-- React Router
-- CSS / Tailwind CSS (to be determined)
-
-### Backend
-
-- Node.js
-- Express
-- TypeScript
-- REST API
-
-### Database
-
-- PostgreSQL
-- SQL
-
-### Testing
-
-- Vitest
-- React Testing Library
-
-### Development Tools
-
-- Git and GitHub
-- Claude Code
-- Postman
-
-## Data Architecture
-
-The application will use a relational PostgreSQL database.
-
-Primary entities:
-
-| Entity           | Responsibility                            |
-| ---------------- | ----------------------------------------- |
-| User             | Authentication, profile, and role         |
-| Subject          | Broad technical category                  |
-| FlashcardSet     | Collection of related questions           |
-| Flashcard        | Individual question and answer            |
-| TestSession      | A user's assessment attempt               |
-| TestResponse     | Individual response and self-assessment   |
-| UserCardProgress | Individual average recorded progress      |
-
-Relationships will be designed to support independent user progress, historical assessments, and aggregated analytics.
-
-## Application Architecture
-
-The application will follow a client-server architecture.
-
-- React handles the user interface, routing, and client-side interactions.
-- Express exposes RESTful endpoints and handles application business logic.
-- PostgreSQL stores users, learning content, test history, and progress.
-- SQL manages database access and schema definitions.
-
-The backend will be responsible for authentication, authorization, validation, test submission, Leitner progression, and analytics calculations.
-
-## Project Goals
-
-This project is intended to demonstrate practical full-stack development skills, including:
-
-- TypeScript across frontend and backend applications.
-- REST API design and implementation.
-- Relational database modeling and SQL.
-- Authentication and role-based authorization.
-- State management and data fetching.
-- Complex application workflows.
-- Data aggregation and analytics.
-- Automated testing.
-- Application security and deployment.
-
-## Future Improvements
-
-Potential features for future releases:
-
-- Custom study sessions based on weak concepts.
-- Daily study goals and streak tracking.
-- Search and filtering across technical subjects.
-- Flashcard bookmarking.
-- User-created private flashcard sets.
-- Additional assessment types.
-- Exportable learning statistics.
+- Custom study sessions built from your weakest cards.
+- Daily study goals.
+- Bookmarking cards.
+- Private, user-created flashcard sets.
+- More test formats.
+- Exporting your statistics.
