@@ -18,8 +18,8 @@ const RESEARCH_DIR = path.resolve(import.meta.dirname, "../../docs/research");
 
 // Personal subjects, left out unless named on the command line: drafts are
 // admin-only and published content is public, so there is nowhere private
-// for them yet.
-const PERSONAL = ["project-deep-dive", "employment-history"];
+// for them yet. project-deep-dive is personal too, but meant to be public.
+const PERSONAL = ["employment-history", "behavioral"];
 
 // The same limits as the tables and the admin forms.
 const LIMITS = {

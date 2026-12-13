@@ -30,7 +30,7 @@ export async function getPublishedSet(req: SetRequest, res: Response) {
 // one page of a subject's sets, drafts included.
 export async function getSets(req: SubjectRequest, res: Response) {
   const subject = await getSubjectOr404(req.params.subjectSlug);
-  const options = readListOptions(req.query, "cards");
+  const options = readListOptions(req.query, ["added", "name", "cards"]);
 
   const total = await setModel.countSets(subject.id, options.query);
   const pagination = paginate(req.query.page, total);

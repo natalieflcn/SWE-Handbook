@@ -95,7 +95,7 @@ function noSetIn(subject: SubjectSummary): NotFoundDetails {
 }
 
 // /admin/content/:subjectSlug?q=&sort=&dir=, its edit page, and its New
-// Set page (which have no search, so they get the first page A–Z).
+// Set page (which have no search, so they get the first page in study order).
 export async function subjectLoader({
   params,
   request,

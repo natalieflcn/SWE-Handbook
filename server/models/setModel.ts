@@ -77,6 +77,12 @@ const MATCHES =
 
 // As in subjectModel: user input only picks one of these.
 const ORDER_BY = {
+  // The order they were added, which is the study order students see. By
+  // id, since an import adds every set at the same now().
+  added: {
+    asc: "sets.id ASC",
+    desc: "sets.id DESC",
+  },
   name: {
     asc: "sets.name ASC",
     desc: "sets.name DESC",
@@ -88,7 +94,7 @@ const ORDER_BY = {
   },
 };
 
-interface GetSetsOptions extends ListOptions<"cards"> {
+interface GetSetsOptions extends ListOptions<"added" | "name" | "cards"> {
   limit: number;
   offset: number;
 }

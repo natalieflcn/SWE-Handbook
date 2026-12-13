@@ -20,7 +20,8 @@ export interface SetScore {
 }
 
 // Every published set, tested or not. The SELECTs inside the SELECT work
-// out one value for each set.
+// out one value for each set. Subjects A–Z, and each subject's sets in the order
+// they were added, as on the Study pages.
 export async function getSetScores(userId: string): Promise<SetScore[]> {
   const { rows } = await pool.query<SetScore>(
     `SELECT subjects.id AS "subjectId",
@@ -43,7 +44,7 @@ export async function getSetScores(userId: string): Promise<SetScore[]> {
      LEFT JOIN latest_scores
        ON latest_scores.set_id = sets.id AND latest_scores.user_id = $1
      WHERE sets.status = 'published' AND subjects.status = 'published'
-     ORDER BY subjects.name, sets.name`,
+     ORDER BY subjects.name, sets.id`,
     [userId],
   );
   return rows;

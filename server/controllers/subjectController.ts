@@ -38,7 +38,7 @@ export async function getPublishedSubject(req: SubjectRequest, res: Response) {
 // GET /api/v1/admin/subjects?query=&sort=&direction=&page=: one page of
 // subjects, drafts included.
 export async function getSubjects(req: Request, res: Response) {
-  const options = readListOptions(req.query, "sets");
+  const options = readListOptions(req.query, ["name", "sets"]);
 
   const total = await subjectModel.countSubjects(options.query);
   const pagination = paginate(req.query.page, total);

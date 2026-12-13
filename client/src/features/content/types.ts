@@ -55,7 +55,7 @@ export interface Page<T> {
 // Ties on a count are always broken by name A–Z.
 export type SortDirection = "asc" | "desc";
 export type SubjectSort = "name" | "sets";
-export type SetSort = "name" | "cards";
+export type SetSort = "added" | "name" | "cards";
 
 export interface ListOptions<Sort extends string> {
   query: string;
@@ -66,7 +66,8 @@ export interface ListOptions<Sort extends string> {
 export type SubjectListOptions = ListOptions<SubjectSort>;
 export type SetListOptions = ListOptions<SetSort>;
 
-// Both lists start alphabetical, unsearched.
+// Subjects start alphabetical; sets start in the order they were added,
+// which is the order students study them in. Both unsearched.
 export const DEFAULT_SUBJECT_OPTIONS: SubjectListOptions = {
   query: "",
   sort: "name",
@@ -74,7 +75,7 @@ export const DEFAULT_SUBJECT_OPTIONS: SubjectListOptions = {
 };
 export const DEFAULT_SET_OPTIONS: SetListOptions = {
   query: "",
-  sort: "name",
+  sort: "added",
   direction: "asc",
 };
 

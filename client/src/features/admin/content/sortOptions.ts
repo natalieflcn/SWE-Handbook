@@ -12,6 +12,8 @@ export const SUBJECT_SORTS: SortOption<SubjectSort>[] = [
 ];
 
 export const SET_SORTS: SortOption<SetSort>[] = [
+  { sort: "added", direction: "asc", label: "Study order" },
+  { sort: "added", direction: "desc", label: "Newest first" },
   { sort: "name", direction: "asc", label: "Name A–Z" },
   { sort: "name", direction: "desc", label: "Name Z–A" },
   { sort: "cards", direction: "desc", label: "Most cards" },

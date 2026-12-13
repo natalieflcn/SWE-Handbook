@@ -45,7 +45,9 @@ export async function getPublishedSubjects(): Promise<SubjectWithSets[]> {
      ORDER BY name`,
   );
 
-  // LEFT JOIN keeps sets that have no cards yet; they count as 0.
+  // LEFT JOIN keeps sets that have no cards yet; they count as 0. Sets come
+  // in the order they were added (by id, since an import adds them all at
+  // the same now()), which is the import files' study order.
   const sets = await pool.query<SetSummary & { subjectId: string }>(
     `SELECT sets.id,
             sets.subject_id AS "subjectId",
@@ -57,7 +59,7 @@ export async function getPublishedSubjects(): Promise<SubjectWithSets[]> {
      LEFT JOIN flashcards ON flashcards.set_id = sets.id
      WHERE sets.status = 'published'
      GROUP BY sets.id
-     ORDER BY sets.name`,
+     ORDER BY sets.id`,
   );
 
   // Put each set inside its subject.
@@ -98,7 +100,7 @@ export async function getPublishedSubject(
      LEFT JOIN flashcards ON flashcards.set_id = sets.id
      WHERE sets.subject_id = $1 AND sets.status = 'published'
      GROUP BY sets.id
-     ORDER BY sets.name`,
+     ORDER BY sets.id`,
     [subject.id],
   );
   return { ...subject, sets: sets.rows };
@@ -138,7 +140,7 @@ const ORDER_BY = {
   },
 };
 
-interface GetSubjectsOptions extends ListOptions<"sets"> {
+interface GetSubjectsOptions extends ListOptions<"name" | "sets"> {
   limit: number;
   offset: number;
 }

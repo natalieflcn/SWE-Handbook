@@ -33,8 +33,8 @@ import { SET_SORTS } from "../sortOptions";
 import StatusBadge from "../components/StatusBadge";
 
 // /admin/content/:subjectSlug: one subject and its sets, ten to a page.
-// The toolbar over the sets searches them by name and sorts them by name
-// or number of cards (A–Z to start). Both live in the URL, like the
+// The toolbar over the sets searches them by name and sorts them by the
+// order they were added, name or number of cards (study order to start). Both live in the URL, like the
 // Subjects list, so Back from a set returns to the same list.
 // "Add set" and "Edit Subject" sit by the title; each set row has Edit and
 // Delete; a "Delete this subject" button sits at the bottom right.

@@ -1,21 +1,22 @@
 import type { Request } from "express";
 
-export interface ListOptions<CountSort extends string> {
+export interface ListOptions<Sort extends string> {
   query: string;
-  sort: "name" | CountSort;
+  sort: Sort;
   direction: "asc" | "desc";
 }
 
-// Reads ?query=&sort=&direction= from a list's URL. Besides the name, each
-// list sorts by one count (`countSort`), such as "sets" for subjects.
-// Anything unexpected falls back to the default: everything, Name A–Z.
-export function readListOptions<CountSort extends string>(
+// Reads ?query=&sort=&direction= from a list's URL. `sorts` are the ways
+// that list can be sorted, its default first: ["name", "sets"] for
+// subjects. Anything unexpected falls back to the default sort, ascending,
+// unsearched.
+export function readListOptions<Sort extends string>(
   { query, sort, direction }: Request["query"],
-  countSort: CountSort,
-): ListOptions<CountSort> {
+  sorts: readonly [Sort, ...Sort[]],
+): ListOptions<Sort> {
   return {
     query: typeof query === "string" ? query.trim() : "",
-    sort: sort === countSort ? countSort : "name",
+    sort: sorts.find((name) => name === sort) ?? sorts[0],
     direction: direction === "desc" ? "desc" : "asc",
   };
 }
