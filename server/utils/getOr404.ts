@@ -6,6 +6,12 @@ import { AppError } from "./AppError.ts";
 
 // ---- For everyone: published only -------------------------------------
 
+export async function getPublishedSubjectOr404(slug: string) {
+  const subject = await subjectModel.getPublishedSubject(slug);
+  if (!subject) throw new AppError("This subject doesn't exist.", 404);
+  return subject;
+}
+
 export async function getPublishedSetOr404({
   subjectSlug,
   setSlug,

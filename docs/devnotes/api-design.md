@@ -63,6 +63,12 @@ GET    /test-sessions/:testSessionId
 GET    /track-record
 ```
 
+Their record across a whole subject (`null` before their first test in it):
+
+```
+GET    /subjects/:subjectSlug/track-record
+```
+
 Known risk: if a set is renamed while a student is testing on it, saving to the old slug returns 404 and the result is lost.
 
 ### Admin content

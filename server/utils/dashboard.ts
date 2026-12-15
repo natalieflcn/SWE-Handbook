@@ -5,8 +5,12 @@ import type { SetScore, TestTotals } from "../models/dashboardModel.ts";
 
 const NEEDS_REVIEW_BELOW = 60;
 
-// A set that has been tested, so its score and date aren't null.
-type TestedSet = SetScore & { score: number; lastTestedAt: Date };
+// A set that has been tested, so its score, time and date aren't null.
+type TestedSet = SetScore & {
+  score: number;
+  clockMs: number;
+  lastTestedAt: Date;
+};
 
 interface SubjectScore {
   subjectId: string;
@@ -44,6 +48,22 @@ export function buildDashboard(sets: SetScore[], totals: TestTotals) {
       .filter((set) => set.score < NEEDS_REVIEW_BELOW)
       .sort((a, b) => a.score - b.score),
     masteredSets: testedSets.filter((set) => set.score === 100),
+  };
+}
+
+// The Track Record on a subject's Test page, from the student's score on each
+// of its sets. Null before their first test in it.
+export function buildSubjectTrackRecord(sets: SetScore[]) {
+  const [subject] = getSubjectScores(sets);
+  if (!subject) return null;
+
+  return {
+    average: subject.score,
+    lastTakenAt: subject.lastTestedAt,
+    testsTaken: sets.reduce((sum, set) => sum + set.attempts, 0),
+    bestSet: subject.best.name,
+    worstSet: subject.weakest?.name ?? null,
+    setsNotStarted: sets.filter((set) => !isTested(set)).length,
   };
 }
 
@@ -96,16 +116,31 @@ function latest(dates: (Date | null)[]): Date | null {
   );
 }
 
-// The highest score. If there's a tie, the first one.
-function getBest<T extends { score: number }>(items: T[]): T | null {
-  if (items.length === 0) return null;
-  return items.reduce((best, item) => (item.score > best.score ? item : best));
+interface Scored {
+  score: number;
+  // Subjects don't have one, so subjects with equal scores stay tied.
+  clockMs?: number;
 }
 
-// The lowest score. Null if there's only one, since it's also the best.
-function getWeakest<T extends { score: number }>(items: T[]): T | null {
-  if (items.length < 2) return null;
-  return items.reduce((worst, item) =>
-    item.score < worst.score ? item : worst,
+// Below 0 if `a` did better than `b`: a higher score, or the same score in
+// less time. 0 is a tie.
+function compare(a: Scored, b: Scored): number {
+  return b.score - a.score || (a.clockMs ?? 0) - (b.clockMs ?? 0);
+}
+
+// The highest score; of equal scores, the fastest; if still tied, the first.
+function getBest<T extends Scored>(items: T[]): T | null {
+  if (items.length === 0) return null;
+  return items.reduce((best, item) => (compare(item, best) < 0 ? item : best));
+}
+
+// The lowest score; of equal scores, the slowest; if still tied, the first.
+// The best one is left out, so it's never both. Null if there's no other.
+function getWeakest<T extends Scored>(items: T[]): T | null {
+  const best = getBest(items);
+  const others = items.filter((item) => item !== best);
+  if (others.length === 0) return null;
+  return others.reduce((worst, item) =>
+    compare(item, worst) > 0 ? item : worst,
   );
 }

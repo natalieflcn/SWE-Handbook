@@ -2,22 +2,28 @@ import { Link, useLoaderData } from "react-router";
 import ButtonLink from "../../../components/ui/ButtonLink";
 import { useListQuery } from "../../../hooks/useListQuery";
 import { SET_LIST_SORTS, searchSets } from "../../study/listQuery";
-import type { SubjectData } from "../../study/page/loaders";
 import ListSection from "../../study/components/ListSection";
 import SubjectHeader from "../../study/components/SubjectHeader";
+import SubjectTrackRecordPanel from "../components/SubjectTrackRecordPanel";
+import type { TestPickerData } from "../loaders";
 
-// /test/:subjectSlug — one subject's sets, to pick one to test yourself on.
+// /test/:subjectSlug — one subject's sets, to pick one to test yourself on,
+// with the student's track record across them beside the subject's name
+// (below it on narrower screens).
 // The sidebar (SubjectLayout) highlights this subject. The loader has
 // already checked the subject exists. The sets can be searched and sorted
 // like Study's (A–Z to start), kept in the URL.
 function TestPicker() {
-  const { subject } = useLoaderData<SubjectData>();
+  const { subject, trackRecord } = useLoaderData<TestPickerData>();
   const [list, update] = useListQuery(SET_LIST_SORTS);
   const sets = searchSets(subject.sets, list);
 
   return (
     <>
-      <SubjectHeader basePath="/test" subject={subject} />
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+        <SubjectHeader basePath="/test" subject={subject} />
+        <SubjectTrackRecordPanel record={trackRecord} />
+      </div>
 
       <ListSection
         title="Sets"

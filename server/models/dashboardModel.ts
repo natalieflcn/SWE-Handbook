@@ -2,8 +2,8 @@ import { pool } from "../config/db.ts";
 
 // ---- A student's Dashboard --------------------------------------------
 
-// A student's record on one set. Dates and the score are null if they've
-// never tested or studied it.
+// A student's record on one set. Dates, the score and the time are null if
+// they've never tested or studied it.
 export interface SetScore {
   subjectId: string;
   subjectSlug: string;
@@ -12,6 +12,8 @@ export interface SetScore {
   setSlug: string;
   name: string;
   score: number | null;
+  // Time on the clock in the latest test.
+  clockMs: number | null;
   attempts: number;
   // Questions graded 4 in the latest test.
   mastered: number;
@@ -19,10 +21,13 @@ export interface SetScore {
   lastStudiedAt: Date | null;
 }
 
-// Every published set, tested or not. The SELECTs inside the SELECT work
+// Every published set, or one subject's, tested or not. The SELECTs inside the SELECT work
 // out one value for each set. Subjects A–Z, and each subject's sets in the order
 // they were added, as on the Study pages.
-export async function getSetScores(userId: string): Promise<SetScore[]> {
+export async function getSetScores(
+  userId: string,
+  subjectId: string | null = null,
+): Promise<SetScore[]> {
   const { rows } = await pool.query<SetScore>(
     `SELECT subjects.id AS "subjectId",
             subjects.slug AS "subjectSlug",
@@ -31,6 +36,7 @@ export async function getSetScores(userId: string): Promise<SetScore[]> {
             sets.slug AS "setSlug",
             sets.name,
             latest_scores.score,
+            latest_scores.clock_ms AS "clockMs",
             (SELECT COUNT(*)::int
              FROM test_sessions
              WHERE user_id = $1 AND set_id = sets.id) AS attempts,
@@ -44,8 +50,9 @@ export async function getSetScores(userId: string): Promise<SetScore[]> {
      LEFT JOIN latest_scores
        ON latest_scores.set_id = sets.id AND latest_scores.user_id = $1
      WHERE sets.status = 'published' AND subjects.status = 'published'
+       AND ($2::bigint IS NULL OR subjects.id = $2)
      ORDER BY subjects.name, sets.id`,
-    [userId],
+    [userId, subjectId],
   );
   return rows;
 }

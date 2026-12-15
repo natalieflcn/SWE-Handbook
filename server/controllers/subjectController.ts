@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import * as subjectModel from "../models/subjectModel.ts";
 import { AppError } from "../utils/AppError.ts";
-import { getSubjectOr404 } from "../utils/getOr404.ts";
+import { getPublishedSubjectOr404, getSubjectOr404 } from "../utils/getOr404.ts";
 import { readListOptions } from "../utils/listOptions.ts";
 import { paginate } from "../utils/pagination.ts";
 import { makeUnique, toSlug } from "../utils/slug.ts";
@@ -25,10 +25,7 @@ export async function getPublishedSubjects(_req: Request, res: Response) {
 
 // GET /api/v1/subjects/:subjectSlug: one published subject with its sets.
 export async function getPublishedSubject(req: SubjectRequest, res: Response) {
-  const subject = await subjectModel.getPublishedSubject(
-    req.params.subjectSlug,
-  );
-  if (!subject) throw new AppError("This subject doesn't exist.", 404);
+  const subject = await getPublishedSubjectOr404(req.params.subjectSlug);
 
   res.status(200).json({ status: "success", data: { data: subject } });
 }

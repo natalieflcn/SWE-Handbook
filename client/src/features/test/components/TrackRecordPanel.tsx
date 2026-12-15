@@ -3,6 +3,7 @@ import ScoreBar from "../../../components/ui/ScoreBar";
 import ScoreDonut from "../../../components/ui/ScoreDonut";
 import { formatDuration } from "../../study/formatDuration";
 import type { TrackRecord } from "../types";
+import NoAttempts from "./NoAttempts";
 import ScoringInfo from "./ScoringInfo";
 
 // Made-up numbers drawn blurred behind the "No attempts yet" message, so the
@@ -44,7 +45,16 @@ function TrackRecordPanel({
         <ScoringInfo />
       </div>
 
-      {record ? <Stats record={record} /> : <NoAttempts />}
+      {record ? (
+        <Stats record={record} />
+      ) : (
+        <NoAttempts
+          action="Take this test once to begin tracking your progress."
+          result="Your scores and times will appear here."
+        >
+          <Stats record={SAMPLE} />
+        </NoAttempts>
+      )}
     </section>
   );
 }
@@ -114,33 +124,6 @@ function TimeTile({ label, ms }: { label: string; ms: number }) {
       <dd className="mt-0.5 font-display text-xl font-bold text-light-0">
         {formatDuration(ms)}
       </dd>
-    </div>
-  );
-}
-
-// Sample stats, blurred and inert (screen readers skip them, nothing in
-// them can be focused), under a dark fade with the message on top. The
-// heading and its ⓘ button stay outside, sharp and usable.
-function NoAttempts() {
-  return (
-    <div className="relative mt-1">
-      <div inert className="blur-xs select-none">
-        <Stats record={SAMPLE} />
-      </div>
-
-      <div className="absolute inset-0 grid place-items-center rounded-xl bg-linear-to-b from-dark-200/40 to-dark-200/90 p-2">
-        <div className="rounded-[20px] border border-green-edge bg-green-tint p-5 text-center shadow-2xl shadow-dark-200">
-          <p className="font-display text-lg font-semibold text-light-0">
-            No Attempts Yet
-          </p>
-          <p className="mt-2 text-[14px] px-1 text-light-200">
-            Take this test once to begin tracking your progress.
-          </p>
-          <p className="mt-2 text-[14px] px-2 text-light-200">
-            Your scores and times will appear here.
-          </p>
-        </div>
-      </div>
     </div>
   );
 }

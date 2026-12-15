@@ -4,15 +4,19 @@ import type {
   Attempt,
   AttemptPage,
   AttemptResponse,
+  SubjectTrackRecord,
   TrackRecord,
 } from "../types";
 
-// The logged-in student's finished tests on one set. Subjects and sets are
-// named by their slugs.
+// The logged-in student's finished tests on one set, and their record across
+// a subject. Subjects and sets are named by their slugs.
 
 // The API sends dates as text.
 type ApiAttempt = Omit<Attempt, "endedAt"> & { endedAt: string };
 type ApiTrackRecord = Omit<TrackRecord, "lastTakenAt"> & {
+  lastTakenAt: string;
+};
+type ApiSubjectTrackRecord = Omit<SubjectTrackRecord, "lastTakenAt"> & {
   lastTakenAt: string;
 };
 
@@ -47,6 +51,17 @@ export async function getTrackRecord(
 ): Promise<TrackRecord | null> {
   const { data } = await request<ApiResponse<ApiTrackRecord | null>>(
     `${setPath(subjectSlug, setSlug)}/track-record`,
+  );
+  const record = data.data;
+  return record && { ...record, lastTakenAt: Date.parse(record.lastTakenAt) };
+}
+
+// Their overall record on a subject. Null before their first test in it.
+export async function getSubjectTrackRecord(
+  subjectSlug: string,
+): Promise<SubjectTrackRecord | null> {
+  const { data } = await request<ApiResponse<ApiSubjectTrackRecord | null>>(
+    `/subjects/${encodeURIComponent(subjectSlug)}/track-record`,
   );
   const record = data.data;
   return record && { ...record, lastTakenAt: Date.parse(record.lastTakenAt) };

@@ -17,6 +17,20 @@ export interface TrackRecord {
   slowestMs: number;
 }
 
+// Their overall record on a subject, for the panel on its page. A set's score
+// is its latest test, as on the Dashboard.
+export interface SubjectTrackRecord {
+  // Of the tested sets' scores.
+  average: number;
+  lastTakenAt: number;
+  testsTaken: number;
+  // Set names. Equal scores are split by time on the clock.
+  bestSet: string;
+  // Null if only one set has been tested, since it's also the best.
+  worstSet: string | null;
+  setsNotStarted: number;
+}
+
 // One finished test, as a row of the test history table. Its questions
 // aren't included: the results dialog fetches them when it opens.
 export interface Attempt {

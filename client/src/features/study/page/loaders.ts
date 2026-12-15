@@ -50,16 +50,20 @@ export async function subjectsLoader(): Promise<SubjectsData> {
 // decides where a 404's "Back to …" link goes, so it stays in the section.
 export function contentLoaders(basePath: string) {
   const backToSubjects = { to: basePath, label: "Back to all subjects" };
+  const noSubject = {
+    message: "This subject doesn't exist.",
+    back: backToSubjects,
+  };
   const noSet = { message: "This set doesn't exist.", back: backToSubjects };
 
   // <base>/:subjectSlug.
   async function subjectLoader({
     params,
   }: LoaderFunctionArgs): Promise<SubjectData> {
-    const subject = await or404(studyService.getSubject(params.subjectSlug!), {
-      message: "This subject doesn't exist.",
-      back: backToSubjects,
-    });
+    const subject = await or404(
+      studyService.getSubject(params.subjectSlug!),
+      noSubject,
+    );
     return { subject };
   }
 
@@ -111,7 +115,14 @@ export function contentLoaders(basePath: string) {
     return { ...data, cards };
   }
 
-  return { subjectLoader, setLoader, setOverviewLoader, sessionLoader, noSet };
+  return {
+    subjectLoader,
+    setLoader,
+    setOverviewLoader,
+    sessionLoader,
+    noSubject,
+    noSet,
+  };
 }
 
 // Searching and sorting a list only changes the URL's ?q=&sort=&dir=, and

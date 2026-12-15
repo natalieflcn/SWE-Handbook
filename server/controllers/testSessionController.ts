@@ -1,8 +1,13 @@
 import type { Request, Response } from "express";
 import * as cardModel from "../models/cardModel.ts";
+import * as dashboardModel from "../models/dashboardModel.ts";
 import * as testSessionModel from "../models/testSessionModel.ts";
 import { AppError } from "../utils/AppError.ts";
-import { getPublishedSetOr404 } from "../utils/getOr404.ts";
+import { buildSubjectTrackRecord } from "../utils/dashboard.ts";
+import {
+  getPublishedSetOr404,
+  getPublishedSubjectOr404,
+} from "../utils/getOr404.ts";
 import { paginate } from "../utils/pagination.ts";
 import { isId } from "../utils/validate.ts";
 import {
@@ -12,8 +17,8 @@ import {
 } from "../utils/validateSession.ts";
 
 // A student's tests on one set. These all start with
-// /api/v1/subjects/:subjectSlug/sets/:setSlug, and protect runs
-// first, so req.user is always set.
+// /api/v1/subjects/:subjectSlug/sets/:setSlug (except the subject's track
+// record), and protect runs first, so req.user is always set.
 
 type SetParams = { subjectSlug: string; setSlug: string };
 type SetRequest = Request<SetParams>;
@@ -102,6 +107,19 @@ export async function createTest(req: SetRequest, res: Response) {
 export async function getTrackRecord(req: SetRequest, res: Response) {
   const set = await getPublishedSetOr404(req.params);
   const record = await testSessionModel.getTrackRecord(req.user!.id, set.id);
+
+  res.status(200).json({ status: "success", data: { data: record } });
+}
+
+// GET /api/v1/subjects/:subjectSlug/track-record: their overall record on a
+// subject. Null before their first test in it.
+export async function getSubjectTrackRecord(
+  req: Request<{ subjectSlug: string }>,
+  res: Response,
+) {
+  const subject = await getPublishedSubjectOr404(req.params.subjectSlug);
+  const sets = await dashboardModel.getSetScores(req.user!.id, subject.id);
+  const record = buildSubjectTrackRecord(sets);
 
   res.status(200).json({ status: "success", data: { data: record } });
 }

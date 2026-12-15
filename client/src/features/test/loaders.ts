@@ -4,16 +4,37 @@ import {
   or404,
   type SetData,
   type SetSessionData,
+  type SubjectData,
 } from "../study/page/loaders";
 import * as testService from "./services/testService";
 import { parseTimerSeconds } from "./testSession";
-import type { AttemptPage, TrackRecord } from "./types";
+import type { AttemptPage, SubjectTrackRecord, TrackRecord } from "./types";
 
 // The Test pages pick content by URL exactly like the Study pages, with
 // 404 links that stay under /test.
-const { subjectLoader, setLoader, sessionLoader, noSet } =
+const { subjectLoader, setLoader, sessionLoader, noSubject, noSet } =
   contentLoaders("/test");
-export { subjectLoader };
+
+export interface TestPickerData extends SubjectData {
+  trackRecord: SubjectTrackRecord | null;
+}
+
+// /test/:subjectSlug — the subject with its sets, plus the student's record
+// across them. If the subject doesn't exist both requests 404, and
+// subjectLoader's error already has the right Not Found page, so the record's
+// 404 gets the same one in case it arrives first.
+export async function testPickerLoader(
+  args: LoaderFunctionArgs,
+): Promise<TestPickerData> {
+  const [data, trackRecord] = await Promise.all([
+    subjectLoader(args),
+    or404(
+      testService.getSubjectTrackRecord(args.params.subjectSlug!),
+      noSubject,
+    ),
+  ]);
+  return { ...data, trackRecord };
+}
 
 export interface TestSetupData extends SetData {
   trackRecord: TrackRecord | null;

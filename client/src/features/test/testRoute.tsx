@@ -40,7 +40,7 @@ export const testRoute: RouteObject = {
               lazy: lazyPage(
                 "Test",
                 () => import("./page/TestPicker"),
-                () => import("./loaders").then((m) => m.subjectLoader),
+                () => import("./loaders").then((m) => m.testPickerLoader),
               ),
             },
             {

@@ -24,6 +24,7 @@ const STUDENT_ROUTES: [Method, string][] = [
   ["post", `${SET}/test-sessions`],
   ["get", `${SET}/test-sessions/1`],
   ["get", `${SET}/track-record`],
+  ["get", "/api/v1/subjects/javascript/track-record"],
   ["post", `${SET}/study-sessions`],
 ];
 
