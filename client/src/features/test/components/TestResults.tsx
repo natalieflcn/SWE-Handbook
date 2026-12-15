@@ -329,7 +329,13 @@ function ReviewGroup({
         )}
       </div>
 
-      <ul className="mt-4 flex flex-col gap-2">
+      {/* Only the list scrolls, so the header above always stays in view. The
+          height fits about five one-line questions plus the top of the next,
+          to show there's more. The padding leaves room for the focus
+          outlines, which scrolling would otherwise cut off, and for the
+          scrollbar; the negative margins keep the rows lined up with the
+          header. relative keeps the sr-only grades inside the list. */}
+      <ul className="relative mt-3 -mr-4 -ml-1 flex max-h-[376px] scrollbar-subtle flex-col gap-2 overflow-y-auto p-1 pr-4 motion-safe:scroll-smooth">
         {responses.map((r) => {
           const card = cardsById.get(r.cardId);
           if (!card) return null;
@@ -338,7 +344,16 @@ function ReviewGroup({
             <li key={r.cardId}>
               <details
                 name={name}
-                className="group rounded-xl border border-line-200 bg-surface-200"
+                // Opening a question near the bottom would leave its answer
+                // below the visible part of the list, so scroll just enough
+                // to show it. An answer taller than the list starts at its
+                // question. This runs after any other open question has
+                // closed, so the positions are final.
+                onToggle={(e) => {
+                  if (e.currentTarget.open)
+                    e.currentTarget.scrollIntoView({ block: "nearest" });
+                }}
+                className="group scroll-my-1 rounded-xl border border-line-200 bg-surface-200"
               >
                 <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl p-4 hover:bg-surface-300 group-open:rounded-b-none motion-safe:transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-0 [&::-webkit-details-marker]:hidden">
                   <span
