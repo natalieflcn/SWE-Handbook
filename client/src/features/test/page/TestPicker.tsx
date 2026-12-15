@@ -20,7 +20,7 @@ function TestPicker() {
 
   return (
     <>
-      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_300px]">
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_330px] xl:gap-6">
         <SubjectHeader basePath="/test" subject={subject} />
         <SubjectTrackRecordPanel record={trackRecord} />
       </div>

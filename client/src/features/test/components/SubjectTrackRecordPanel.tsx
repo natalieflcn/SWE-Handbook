@@ -83,6 +83,11 @@ function Stats({ record }: { record: SubjectTrackRecord }) {
           </time>
         </Row>
         <Row label="Tests Taken">{record.testsTaken}</Row>
+      </dl>
+
+      <hr className="my-4 border-line-200" />
+
+      <dl className="flex flex-col gap-3 text-[14px]">
         <Row label="Best Set">{record.bestSet}</Row>
         <Row label="Worst Set">
           {record.worstSet ?? <span className="text-muted-200">—</span>}
