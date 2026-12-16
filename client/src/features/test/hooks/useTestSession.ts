@@ -29,6 +29,8 @@ export function useTestSession(
     ),
   );
   const [startedAt] = useState(() => Date.now());
+  // When the last question was graded (or expired). Null until then.
+  const [endedAt, setEndedAt] = useState<number | null>(null);
 
   const cardsById = useMemo(
     () => new Map(cards.map((c) => [c.id, c])),
@@ -47,7 +49,11 @@ export function useTestSession(
   function apply(next: TestState) {
     if (next === state) return;
     setState(next);
-    if (isTestFinished(next)) onFinish(next, startedAt, Date.now());
+    if (isTestFinished(next)) {
+      const now = Date.now();
+      setEndedAt(now);
+      onFinish(next, startedAt, now);
+    }
   }
 
   return {
@@ -56,7 +62,7 @@ export function useTestSession(
     total: state.order.length,
     currentCard,
     finished,
-    results: finished ? getResults(state) : null,
+    results: endedAt === null ? null : getResults(state, endedAt - startedAt),
     cardsById,
     // clockMs: how long the question's timer ran (see TestResponse).
     grade: (questionIndex: number, grade: Grade, clockMs: number) =>

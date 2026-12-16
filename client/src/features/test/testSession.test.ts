@@ -111,7 +111,7 @@ describe("getResults", () => {
     state = recordResponse(state, 3, 3, 8_000); // d
     state = recordResponse(state, 4, 4, 6_000); // e
 
-    const results = getResults(state);
+    const results = getResults(state, 90_000);
     expect(results.total).toBe(5);
     // (100 + 0 + 60 + 80 + 100) / 5
     expect(results.score).toBe(68);
@@ -120,8 +120,8 @@ describe("getResults", () => {
     expect(results.needsWork.map((r) => r.cardId)).toEqual(["b", "c"]);
     expect(results.strong.map((r) => r.cardId)).toEqual(["a", "d", "e"]);
     expect(results.expired).toBe(1);
-    expect(results.clockMs).toBe(60_000);
-    expect(results.averageClockMs).toBe(12_000);
+    expect(results.durationMs).toBe(90_000);
+    expect(results.averageDurationMs).toBe(18_000);
   });
 });
 

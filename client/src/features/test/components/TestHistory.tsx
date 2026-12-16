@@ -210,7 +210,7 @@ function AttemptRow({
         {a.expiredCount} of {a.questionCount}
       </td>
       <td className={`${cell} font-mono text-light-200`}>
-        {formatDuration(a.clockMs)}
+        {formatDuration(a.durationMs)}
       </td>
       <td className={`${cell} text-right`}>
         <AttemptResults
@@ -402,8 +402,8 @@ function ResultsContent({
         <sup>{when.suffix}</sup>, {when.year} at {when.time}
       </h2>
       <p className="mt-1 text-[14px] text-muted-100">
-        {a.score}% · {questions(a.questionCount)} · {formatDuration(a.clockMs)}{" "}
-        on the clock
+        {a.score}% · {questions(a.questionCount)} ·{" "}
+        {formatDuration(a.durationMs)}
       </p>
 
       {/* A thin line between groups (divide-y), none above the first or

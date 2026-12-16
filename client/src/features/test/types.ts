@@ -4,8 +4,8 @@ import type { Grade } from "../study/leitner/leitner";
 // sends dates as text; testService turns them into epoch milliseconds.
 
 // Their overall record, for the Track Record panel. Scores are whole
-// percents (see testScore), and times are time on the clock for a whole
-// test.
+// percents (see testScore), and times are how long a whole test
+// took, from its start to the last grade.
 export interface TrackRecord {
   attempts: number;
   lastTakenAt: number;
@@ -24,7 +24,7 @@ export interface SubjectTrackRecord {
   average: number;
   lastTakenAt: number;
   testsTaken: number;
-  // Set names. Equal scores are split by time on the clock.
+  // Set names. Equal scores are split by how long the test took.
   bestSet: string;
   // Null if only one set has been tested, since it's also the best.
   worstSet: string | null;
@@ -41,7 +41,8 @@ export interface Attempt {
   change: number | null;
   expiredCount: number;
   questionCount: number;
-  clockMs: number;
+  // From the start to the last grade.
+  durationMs: number;
 }
 
 // One page of them, newest first.

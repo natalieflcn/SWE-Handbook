@@ -58,7 +58,8 @@ function TestResults({
     if (await onRetrySave()) headingRef.current?.focus();
   }
 
-  // Times are time on the clock: reading answers and grading don't count.
+  // Times run from the start of the test to the last grade, so reading
+  // answers and grading count.
   const stats = [
     { label: "Average Grade", value: results.average.toFixed(1), unit: "/ 4" },
     {
@@ -67,13 +68,13 @@ function TestResults({
       unit: results.expired === 1 ? "question" : "questions",
     },
     {
-      label: "Time on the Clock",
-      value: formatDuration(results.clockMs),
+      label: "Total Time",
+      value: formatDuration(results.durationMs),
       unit: "",
     },
     {
       label: "Avg. Time Per Question",
-      value: formatDuration(results.averageClockMs),
+      value: formatDuration(results.averageDurationMs),
       unit: "",
     },
   ];

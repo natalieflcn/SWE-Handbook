@@ -123,13 +123,6 @@ export function testScore(
   return Math.round(sum / responses.length);
 }
 
-// Total time on the clock across a test's questions.
-export function totalClockMs(
-  responses: readonly Pick<TestResponse, "clockMs">[],
-) {
-  return responses.reduce((total, r) => total + r.clockMs, 0);
-}
-
 export interface TestResults {
   total: number;
   // Whole percent, 0–100 (see testScore).
@@ -143,12 +136,16 @@ export interface TestResults {
   needsWork: TestResponse[];
   strong: TestResponse[];
   expired: number;
-  // Total time on the clock, and its mean per question.
-  clockMs: number;
-  averageClockMs: number;
+  // From the start of the test to the last grade, including reading the
+  // answers and grading, and its mean per question.
+  durationMs: number;
+  averageDurationMs: number;
 }
 
-export function getResults(state: TestState): TestResults {
+export function getResults(
+  state: TestState,
+  durationMs: number,
+): TestResults {
   const { responses } = state;
   const counts: Record<Grade, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
   let sum = 0;
@@ -156,7 +153,6 @@ export function getResults(state: TestState): TestResults {
     counts[r.grade]++;
     sum += r.grade;
   }
-  const clockMs = totalClockMs(responses);
   return {
     total: responses.length,
     score: testScore(responses),
@@ -165,8 +161,8 @@ export function getResults(state: TestState): TestResults {
     needsWork: responses.filter((r) => r.grade <= 2),
     strong: responses.filter((r) => r.grade >= 3),
     expired: responses.filter((r) => r.expired).length,
-    clockMs,
-    averageClockMs: clockMs / responses.length,
+    durationMs,
+    averageDurationMs: durationMs / responses.length,
   };
 }
 

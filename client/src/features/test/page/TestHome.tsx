@@ -6,7 +6,7 @@ import SubjectList from "../../study/components/SubjectList";
 // How a test works. Shown once here, before a subject is picked, rather than
 // on every set's setup page.
 const RULES = [
-  "The timer pauses as soon as you reveal the answer, so reading it doesn't cost you time",
+  "The timer pauses as soon as you reveal the answer, so the question can't expire while you read it",
   "If the timer runs out before you reveal the answer, the question expires and scores 0%",
   "Your grades calculate your test score, which is saved to your track record",
 ];

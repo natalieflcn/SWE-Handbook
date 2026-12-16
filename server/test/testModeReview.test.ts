@@ -330,26 +330,29 @@ describe("history and the track record", () => {
     expect(single).toEqual(posted);
   });
 
-  it("gives the fastest and slowest total clock, latest and rounded average", async () => {
+  it("gives the fastest and slowest test from start to end, latest and rounded average", async () => {
     const { url, setId } = await publishedSet(2);
     const [a, b] = await cardIds(setId);
     const ana = await loggedIn("student");
-    // Oldest first: 100% in 7s, 60% in 40s, 100% in 3.5s.
+    // Oldest first: 100% in 70s, 60% in 400s, 100% in 35s. The timers ran
+    // for less, since reading the answers and grading count too.
     const tests = [
-      { grades: [4, 4], clocks: [3000, 4000], start: 60 },
-      { grades: [2, 2], clocks: [20_000, 20_000], start: 40 },
-      { grades: [4, 4], clocks: [1500, 2000], start: 20 },
+      { grades: [4, 4], took: 70_000, ended: 55 },
+      { grades: [2, 2], took: 400_000, ended: 35 },
+      { grades: [4, 4], took: 35_000, ended: 15 },
     ];
     for (const t of tests) {
+      const endedAt = Date.now() - t.ended * 60_000;
       await saveTest(
         url,
         ana.cookie,
         testBody(
           [
-            { cardId: a, grade: t.grades[0], clockMs: t.clocks[0] },
-            { cardId: b, grade: t.grades[1], clockMs: t.clocks[1] },
+            { cardId: a, grade: t.grades[0] },
+            { cardId: b, grade: t.grades[1] },
           ],
-          t.start,
+          undefined,
+          { startedAt: endedAt - t.took, endedAt },
         ),
       );
     }
@@ -363,8 +366,8 @@ describe("history and the track record", () => {
       average: 87, // 86.67
       best: 100,
       lowest: 60,
-      fastestMs: 3500,
-      slowestMs: 40_000,
+      fastestMs: 35_000,
+      slowestMs: 400_000,
     });
     expect(new Date(res.body.data.data.lastTakenAt).getTime()).toBeCloseTo(
       Date.now() - 15 * 60_000,

@@ -38,7 +38,7 @@ async function takeTest(
   slug: string,
   minutesAgo: number,
   grade: number,
-  clockMs = 5000,
+  durationMs = 30_000,
   { cookie } = student,
 ) {
   const cards = await pool.query<{ id: string }>(
@@ -52,9 +52,9 @@ async function takeTest(
     .set("Cookie", cookie)
     .send({
       timerSeconds: 30,
-      startedAt: new Date(endedAt.getTime() - 30_000).toISOString(),
+      startedAt: new Date(endedAt.getTime() - durationMs).toISOString(),
       endedAt: endedAt.toISOString(),
-      responses: [{ cardId: cards.rows[0].id, grade, expired: false, clockMs }],
+      responses: [{ cardId: cards.rows[0].id, grade, expired: false, clockMs: 1000 }],
     });
   expect(res.status).toBe(201);
   return endedAt.toISOString();
@@ -97,7 +97,7 @@ describe("GET /subjects/:subjectSlug/track-record", () => {
   });
 
   it("is null before the first test, whatever other students did", async () => {
-    await takeTest("basics", 10, 4, 5000, await loggedIn("student"));
+    await takeTest("basics", 10, 4, 30_000, await loggedIn("student"));
     expect(await getRecord()).toBeNull();
   });
 

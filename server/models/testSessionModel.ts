@@ -12,7 +12,8 @@ export interface Test {
   change: number | null;
   expiredCount: number;
   questionCount: number;
-  clockMs: number;
+  // From the start to the last grade.
+  durationMs: number;
 }
 
 export interface TestResponse {
@@ -33,7 +34,7 @@ const SELECT_TESTS = `
          score - LAG(score) OVER (ORDER BY ended_at, id) AS change,
          expired_count AS "expiredCount",
          question_count AS "questionCount",
-         clock_ms AS "clockMs"
+         duration_ms AS "durationMs"
   FROM test_scores
   WHERE user_id = $1 AND set_id = $2
 `;
@@ -109,8 +110,8 @@ export async function getTrackRecord(userId: string, setId: string) {
             ROUND(AVG(score))::int AS average,
             MAX(score) AS best,
             MIN(score) AS lowest,
-            MIN(clock_ms) AS "fastestMs",
-            MAX(clock_ms) AS "slowestMs"
+            MIN(duration_ms) AS "fastestMs",
+            MAX(duration_ms) AS "slowestMs"
      FROM test_scores
      WHERE user_id = $1 AND set_id = $2`,
     [userId, setId],

@@ -12,8 +12,8 @@ export interface SetScore {
   setSlug: string;
   name: string;
   score: number | null;
-  // Time on the clock in the latest test.
-  clockMs: number | null;
+  // How long the latest test took, from the start to the last grade.
+  durationMs: number | null;
   attempts: number;
   // Questions graded 4 in the latest test.
   mastered: number;
@@ -36,7 +36,7 @@ export async function getSetScores(
             sets.slug AS "setSlug",
             sets.name,
             latest_scores.score,
-            latest_scores.clock_ms AS "clockMs",
+            latest_scores.duration_ms AS "durationMs",
             (SELECT COUNT(*)::int
              FROM test_sessions
              WHERE user_id = $1 AND set_id = sets.id) AS attempts,

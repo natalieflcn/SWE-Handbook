@@ -78,12 +78,14 @@ describe("useTestSession", () => {
     const { result } = renderTest();
     act(() => result.current.grade(0, 4, 1_000));
     act(() => result.current.grade(1, 4, 1_000));
+    // Longer than the 32s of timers: reading and grading count too.
+    vi.setSystemTime(START + 50_000);
     act(() => result.current.expire(2, 30_000));
     expect(result.current.finished).toBe(true);
     expect(result.current.currentCard).toBeNull();
     expect(result.current.index).toBe(3);
     // (100 + 100 + 0) / 3, rounded.
-    expect(result.current.results).toMatchObject({ total: 3, score: 67, expired: 1, clockMs: 32_000 });
+    expect(result.current.results).toMatchObject({ total: 3, score: 67, expired: 1, durationMs: 50_000 });
   });
 
   it("reports the finished test once, with its final state and times", () => {

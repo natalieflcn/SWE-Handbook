@@ -10,7 +10,7 @@ import { formatDuration } from "../../../study/formatDuration";
 const SUBJECT = "React";
 const SET = "Effects and Data Fetching";
 
-// Newest first, like the real test history. `ms` is time on the clock.
+// Newest first, like the real test history. `ms` is how long the test took.
 const ATTEMPTS = [
   { date: "Dec 9, 2026", score: 76, ms: 52_000 },
   { date: "Dec 5, 2026", score: 68, ms: 70_000 },

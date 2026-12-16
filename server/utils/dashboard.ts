@@ -8,7 +8,7 @@ const NEEDS_REVIEW_BELOW = 60;
 // A set that has been tested, so its score, time and date aren't null.
 type TestedSet = SetScore & {
   score: number;
-  clockMs: number;
+  durationMs: number;
   lastTestedAt: Date;
 };
 
@@ -119,13 +119,13 @@ function latest(dates: (Date | null)[]): Date | null {
 interface Scored {
   score: number;
   // Subjects don't have one, so subjects with equal scores stay tied.
-  clockMs?: number;
+  durationMs?: number;
 }
 
 // Below 0 if `a` did better than `b`: a higher score, or the same score in
 // less time. 0 is a tie.
 function compare(a: Scored, b: Scored): number {
-  return b.score - a.score || (a.clockMs ?? 0) - (b.clockMs ?? 0);
+  return b.score - a.score || (a.durationMs ?? 0) - (b.durationMs ?? 0);
 }
 
 // The highest score; of equal scores, the fastest; if still tied, the first.

@@ -92,7 +92,7 @@ function Stats({ record }: { record: TrackRecord }) {
         <ScoreRow label="Lowest Score" score={record.lowest} />
       </dl>
 
-      <p className="mt-6 text-[13px] text-muted-200">Time on the Clock</p>
+      <p className="mt-6 text-[13px] text-muted-200">Total Time</p>
       <dl className="mt-2 grid grid-cols-2 gap-3">
         <TimeTile label="Fastest Test" ms={record.fastestMs} />
         <TimeTile label="Slowest Test" ms={record.slowestMs} />
