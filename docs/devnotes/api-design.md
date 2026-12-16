@@ -63,10 +63,11 @@ GET    /test-sessions/:testSessionId
 GET    /track-record
 ```
 
-Their record across a whole subject (`null` before their first test in it):
+Their record across a whole subject (`null` before their first test in it), and their tests on all its published sets, newest first (each with its `setName` and `setSlug`; `change` compares it with the previous test on the same set):
 
 ```
 GET    /subjects/:subjectSlug/track-record
+GET    /subjects/:subjectSlug/test-sessions?page=
 ```
 
 Known risk: if a set is renamed while a student is testing on it, saving to the old slug returns 404 and the result is lost.

@@ -4,6 +4,7 @@ import { useListQuery } from "../../../hooks/useListQuery";
 import { SET_LIST_SORTS, searchSets } from "../../study/listQuery";
 import ListSection from "../../study/components/ListSection";
 import SubjectHeader from "../../study/components/SubjectHeader";
+import SubjectTestHistory from "../components/SubjectTestHistory";
 import SubjectTrackRecordPanel from "../components/SubjectTrackRecordPanel";
 import type { TestPickerData } from "../loaders";
 
@@ -20,10 +21,21 @@ function TestPicker() {
 
   return (
     <>
-      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_330px] xl:gap-6">
-        <SubjectHeader basePath="/test" subject={subject} />
+      {/* Side by side, both columns are as tall as the taller one: the panel
+          stretches, and mt-auto keeps the button at the bottom, so their
+          bottom edges always line up. */}
+      <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_330px] xl:gap-6">
+        <div className="flex flex-col gap-6">
+          <SubjectHeader basePath="/test" subject={subject} />
+          <SubjectTestHistory
+            subjectSlug={subject.slug}
+            className="mt-auto w-full"
+          />
+        </div>
         <SubjectTrackRecordPanel record={trackRecord} />
       </div>
+
+      <hr className="mt-8 border-line-200" />
 
       <ListSection
         title="Sets"

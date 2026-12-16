@@ -17,6 +17,7 @@ configure({ asyncUtilTimeout: 5_000 });
 
 // jsdom doesn't scroll; this only stops it logging "not implemented".
 window.scrollTo = () => {};
+Element.prototype.scrollTo ??= () => {};
 
 // jsdom has <dialog> but not its methods. These stand-ins only toggle `open`
 // (and fire "close"), which is enough to test that a dialog opens and

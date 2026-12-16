@@ -30,7 +30,7 @@ Backend commands run from `server/` (Postgres.app must be open):
 ```bash
 npm run dev       # http://localhost:3000, restarts on save
 npm run build     # tsc to dist/
-npm run migrate   # run new files in migrations/
+npm run migrate   # run new files in migrations/ on the database in server/.env (since 2026-12-16 or earlier that's the LIVE Neon one); run it before deploying code that needs it
 npm run seed      # fill an EMPTY database; refuses otherwise, and in production
 npm run create-admin  # ask for name, email, hidden password; add one admin (works in production: node dist/scripts/createAdmin.js)
 npm run import-content  # check docs/research/ against the site limits and dry-run the import; add -- --write to save, or -- --write css sql for chosen subjects (new subjects only, as drafts)

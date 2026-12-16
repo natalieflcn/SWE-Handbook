@@ -18,5 +18,11 @@ subjectRouter.get(
   authController.restrictTo("student"),
   testSessionController.getSubjectTrackRecord,
 );
+subjectRouter.get(
+  "/:subjectSlug/test-sessions",
+  authController.protect,
+  authController.restrictTo("student"),
+  testSessionController.getSubjectTests,
+);
 
 export default subjectRouter;

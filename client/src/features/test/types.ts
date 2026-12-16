@@ -37,7 +37,8 @@ export interface Attempt {
   id: string;
   endedAt: number;
   score: number;
-  // Points up or down from the test before it; null for the first.
+  // Points up or down from the test before it; null for the first
+  // on its set.
   change: number | null;
   expiredCount: number;
   questionCount: number;
@@ -45,9 +46,15 @@ export interface Attempt {
   durationMs: number;
 }
 
+// The same, as a row of a subject's history, which covers all its sets.
+export interface SubjectAttempt extends Attempt {
+  setName: string;
+  setSlug: string;
+}
+
 // One page of them, newest first.
-export interface AttemptPage {
-  attempts: Attempt[];
+export interface AttemptPage<A extends Attempt = Attempt> {
+  attempts: A[];
   // Across all pages.
   total: number;
   page: number;

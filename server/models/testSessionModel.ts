@@ -16,6 +16,12 @@ export interface Test {
   durationMs: number;
 }
 
+// One test in a subject's history, which covers all its sets.
+export interface SubjectTest extends Test {
+  setName: string;
+  setSlug: string;
+}
+
 export interface TestResponse {
   cardId: string | null; // null if the card was deleted
   question: string;
@@ -25,16 +31,25 @@ export interface TestResponse {
   clockMs: number;
 }
 
-// A student's tests on one set. LAG looks at the row before, so
-// score - LAG(score) is the change since the previous test.
+// The columns of a Test. LAG looks at the row before, so score - LAG(score)
+// is the change since the previous test. PARTITION BY keeps each set's tests
+// apart, so a test is only compared with one on the same set.
+const TEST_COLUMNS = `
+  test_scores.id,
+  test_scores.ended_at AS "endedAt",
+  test_scores.score,
+  test_scores.score - LAG(test_scores.score) OVER (
+    PARTITION BY test_scores.set_id
+    ORDER BY test_scores.ended_at, test_scores.id
+  ) AS change,
+  test_scores.expired_count AS "expiredCount",
+  test_scores.question_count AS "questionCount",
+  test_scores.duration_ms AS "durationMs"
+`;
+
+// A student's tests on one set.
 const SELECT_TESTS = `
-  SELECT id,
-         ended_at AS "endedAt",
-         score,
-         score - LAG(score) OVER (ORDER BY ended_at, id) AS change,
-         expired_count AS "expiredCount",
-         question_count AS "questionCount",
-         duration_ms AS "durationMs"
+  SELECT ${TEST_COLUMNS}
   FROM test_scores
   WHERE user_id = $1 AND set_id = $2
 `;
@@ -65,6 +80,45 @@ export async function getTests(
      ORDER BY ended_at DESC, id DESC
      LIMIT $3 OFFSET $4`,
     [userId, setId, limit, offset],
+  );
+  return rows;
+}
+
+export async function countSubjectTests(
+  userId: string,
+  subjectId: string,
+): Promise<number> {
+  const { rows } = await pool.query<{ count: number }>(
+    `SELECT COUNT(*)::int AS count
+     FROM test_sessions
+     JOIN sets ON sets.id = test_sessions.set_id
+     WHERE test_sessions.user_id = $1
+       AND sets.subject_id = $2
+       AND sets.status = 'published'`,
+    [userId, subjectId],
+  );
+  return rows[0].count;
+}
+
+// One page of a student's tests on all of a subject's published sets, newest
+// first. Each has its set's current name and slug.
+export async function getSubjectTests(
+  userId: string,
+  subjectId: string,
+  { limit, offset }: { limit: number; offset: number },
+): Promise<SubjectTest[]> {
+  const { rows } = await pool.query<SubjectTest>(
+    `SELECT ${TEST_COLUMNS},
+            sets.name AS "setName",
+            sets.slug AS "setSlug"
+     FROM test_scores
+     JOIN sets ON sets.id = test_scores.set_id
+     WHERE test_scores.user_id = $1
+       AND sets.subject_id = $2
+       AND sets.status = 'published'
+     ORDER BY test_scores.ended_at DESC, test_scores.id DESC
+     LIMIT $3 OFFSET $4`,
+    [userId, subjectId, limit, offset],
   );
   return rows;
 }

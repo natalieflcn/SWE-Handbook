@@ -18,7 +18,7 @@ import {
 
 // A student's tests on one set. These all start with
 // /api/v1/subjects/:subjectSlug/sets/:setSlug (except the subject's track
-// record), and protect runs first, so req.user is always set.
+// record and test history), and protect runs first, so req.user is always set.
 
 type SetParams = { subjectSlug: string; setSlug: string };
 type SetRequest = Request<SetParams>;
@@ -122,6 +122,36 @@ export async function getSubjectTrackRecord(
   const record = buildSubjectTrackRecord(sets);
 
   res.status(200).json({ status: "success", data: { data: record } });
+}
+
+// GET /api/v1/subjects/:subjectSlug/test-sessions?page=: one page of their
+// tests on all of a subject's sets, newest first.
+export async function getSubjectTests(
+  req: Request<{ subjectSlug: string }>,
+  res: Response,
+) {
+  const subject = await getPublishedSubjectOr404(req.params.subjectSlug);
+
+  const total = await testSessionModel.countSubjectTests(
+    req.user!.id,
+    subject.id,
+  );
+  const pagination = paginate(req.query.page, total);
+  const tests = await testSessionModel.getSubjectTests(
+    req.user!.id,
+    subject.id,
+    {
+      limit: pagination.pageSize,
+      offset: (pagination.page - 1) * pagination.pageSize, // rows to skip
+    },
+  );
+
+  res.status(200).json({
+    status: "success",
+    results: tests.length,
+    pagination,
+    data: { data: tests },
+  });
 }
 
 async function getTestWithResponses(

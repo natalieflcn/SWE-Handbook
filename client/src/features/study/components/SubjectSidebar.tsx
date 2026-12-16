@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigationType } from "react-router";
 import { FiChevronDown } from "react-icons/fi";
 import type { Subject } from "../types";
 
@@ -37,6 +37,52 @@ function SubjectSidebar({
     if (selectedId) setExpanded((prev) => new Set(prev).add(selectedId));
   }
 
+  const listRef = useRef<HTMLUListElement>(null);
+  const selectedRef = useRef<HTMLLIElement>(null);
+  // The subject selected after the last navigation; null before the first.
+  const lastSelectedId = useRef<string | undefined | null>(null);
+  // Set by a click on the open subject's own link, until it navigates.
+  const clickedSelected = useRef(false);
+  const { key: locationKey } = useLocation();
+  const navigationType = useNavigationType();
+
+  // Scrolls the selected subject to the top of the list, so its sets are in
+  // view: when another subject is selected, when the selected one is clicked
+  // again, and on Back, Forward or a page load ("POP"). Opening one of its
+  // sets, or searching them (which changes the URL), leaves the list where
+  // it is. A layout effect runs before painting, so a page that loads or is
+  // returned to appears already scrolled; only clicks animate.
+  //
+  // It scrolls the list itself, not scrollIntoView, which would also move the
+  // window on small screens, where the list isn't a scroll area. A subject
+  // near the end stops where the list does, with its sets already in view.
+  useLayoutEffect(() => {
+    const firstRender = lastSelectedId.current === null;
+    const changed = lastSelectedId.current !== selectedId;
+    const clicked = clickedSelected.current;
+    const isPop = navigationType === "POP";
+    lastSelectedId.current = selectedId;
+    clickedSelected.current = false;
+
+    const list = listRef.current;
+    const item = selectedRef.current;
+    if (!list || !item || !(changed || clicked || isPop)) return;
+    const firstItem = list.firstElementChild as HTMLElement;
+    list.scrollTo({
+      // Measured from the first item, which keeps the list's top padding.
+      top: item.offsetTop - firstItem.offsetTop,
+      // "auto" follows the list's CSS: smooth, unless reduced motion is on.
+      behavior: firstRender || isPop ? "instant" : "auto",
+    });
+  }, [selectedId, locationKey, navigationType]);
+
+  // Selecting a subject opens it (above), but clicking the one that's already
+  // selected doesn't change the selection, so it's opened here.
+  function reopenSelected(subjectId: string) {
+    clickedSelected.current = true;
+    setExpanded((prev) => new Set(prev).add(subjectId));
+  }
+
   function toggle(subjectId: string) {
     setExpanded((prev) => {
       const next = new Set(prev);
@@ -66,7 +112,10 @@ function SubjectSidebar({
       {/* overscroll-contain: reaching the end of the list doesn't start
           scrolling the page behind it. */}
       {/* pr-4 keeps the carets clear of the scrollbar. */}
-      <ul className="flex scrollbar-subtle flex-col gap-1 overflow-y-auto overscroll-contain p-3 pr-4 lg:min-h-0 lg:flex-1">
+      <ul
+        ref={listRef}
+        className="flex scrollbar-subtle flex-col gap-1 overflow-y-auto motion-safe:scroll-smooth overscroll-contain p-3 pr-4 lg:min-h-0 lg:flex-1"
+      >
         {subjects.map((s) => {
           const selected = s.id === selectedId;
           // "page" when this subject's own page is open; "true" (part of
@@ -80,11 +129,12 @@ function SubjectSidebar({
           const listId = `sidebar-sets-${s.id}`;
 
           return (
-            <li key={s.id}>
+            <li key={s.id} ref={selected ? selectedRef : undefined}>
               <div className="flex items-center gap-1">
                 <Link
                   to={`${basePath}/${s.slug}`}
                   aria-current={subjectCurrent}
+                  onClick={selected ? () => reopenSelected(s.id) : undefined}
                   className="min-w-0 flex-1 truncate rounded-lg px-3 py-2 text-left font-semibold text-light-200 hover:bg-surface-200 hover:text-light-0 focus-visible:outline-2 focus-visible:outline-green-0 aria-[current]:text-green-0 motion-safe:transition-colors"
                 >
                   {s.name}

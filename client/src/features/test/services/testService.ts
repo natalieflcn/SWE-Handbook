@@ -4,6 +4,7 @@ import type {
   Attempt,
   AttemptPage,
   AttemptResponse,
+  SubjectAttempt,
   SubjectTrackRecord,
   TrackRecord,
 } from "../types";
@@ -12,12 +13,18 @@ import type {
 // a subject. Subjects and sets are named by their slugs.
 
 // The API sends dates as text.
-type ApiAttempt = Omit<Attempt, "endedAt"> & { endedAt: string };
+type ApiAttempt<A extends Attempt = Attempt> = Omit<A, "endedAt"> & {
+  endedAt: string;
+};
 type ApiTrackRecord = Omit<TrackRecord, "lastTakenAt"> & {
   lastTakenAt: string;
 };
 type ApiSubjectTrackRecord = Omit<SubjectTrackRecord, "lastTakenAt"> & {
   lastTakenAt: string;
+};
+
+type ApiAttemptPage<Row> = ApiResponse<Row[]> & {
+  pagination: Omit<AttemptPage, "attempts">;
 };
 
 // One page of their tests, newest first.
@@ -26,10 +33,27 @@ export async function getAttempts(
   setSlug: string,
   page: number,
 ): Promise<AttemptPage> {
-  const { pagination, data } = await request<
-    ApiResponse<ApiAttempt[]> & { pagination: Omit<AttemptPage, "attempts"> }
-  >(`${testsPath(subjectSlug, setSlug)}?page=${page}`);
+  const { pagination, data } = await request<ApiAttemptPage<ApiAttempt>>(
+    `${testsPath(subjectSlug, setSlug)}?page=${page}`,
+  );
   return { ...pagination, attempts: data.data.map(toAttempt) };
+}
+
+// One page of their tests on all of a subject's sets, newest first.
+export async function getSubjectAttempts(
+  subjectSlug: string,
+  page: number,
+): Promise<AttemptPage<SubjectAttempt>> {
+  const { pagination, data } = await request<
+    ApiAttemptPage<ApiAttempt<SubjectAttempt>>
+  >(`/subjects/${encodeURIComponent(subjectSlug)}/test-sessions?page=${page}`);
+  return {
+    ...pagination,
+    attempts: data.data.map((a) => ({
+      ...a,
+      endedAt: Date.parse(a.endedAt),
+    })),
+  };
 }
 
 // One test's questions and grades, in the order they were asked.
