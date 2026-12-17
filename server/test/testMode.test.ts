@@ -81,7 +81,7 @@ describe("POST /test-sessions", () => {
     expect(res.status).toBe(201);
     const test = res.body.data.data;
     expect(test.questionCount).toBe(3);
-    expect(test.expiredCount).toBe(1);
+    expect(test.masteredCount).toBe(1);
     expect(test.responses).toEqual([
       {
         cardId: c,

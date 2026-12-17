@@ -40,7 +40,8 @@ export interface Attempt {
   // Points up or down from the test before it; null for the first
   // on its set.
   change: number | null;
-  expiredCount: number;
+  // Questions graded 4.
+  masteredCount: number;
   questionCount: number;
   // From the start to the last grade.
   durationMs: number;

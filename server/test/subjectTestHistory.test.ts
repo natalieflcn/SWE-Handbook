@@ -71,7 +71,7 @@ async function getHistory(page = 1) {
 }
 
 describe("GET /subjects/:subjectSlug/test-sessions", () => {
-  it("works out a test's score, expired count and time", async () => {
+  it("works out a test's score, mastered count and time", async () => {
     // (100 + 80 + 60 + 0) / 4 = 60. An expired answer is stored as a 1, but
     // earns 0%, not 40%. The time is start to end, not the question timers.
     const endedAt = await takeTest("basics", 10, [4, 3, 2, "expired"], {
@@ -88,7 +88,7 @@ describe("GET /subjects/:subjectSlug/test-sessions", () => {
         setSlug: "basics",
         score: 60,
         change: null,
-        expiredCount: 1,
+        masteredCount: 1,
         questionCount: 4,
         durationMs: 95_000,
       },

@@ -119,7 +119,7 @@ function AttemptHistory<A extends Attempt>({
                     CHANGE
                   </th>
                   <th scope="col" className={headCell}>
-                    EXPIRED
+                    CARDS MASTERED
                   </th>
                   <th scope="col" className={headCell}>
                     TIME
@@ -201,10 +201,11 @@ function AttemptRow({
       <td className={cell}>
         <Change change={a.change} />
       </td>
+      {/* Questions graded 4, out of all of them. */}
       <td
-        className={`${cell} ${a.expiredCount > 0 ? "text-red-50" : "text-muted-200"}`}
+        className={`${cell} ${a.masteredCount > 0 ? "text-green-0" : "text-muted-200"}`}
       >
-        {a.expiredCount} of {a.questionCount}
+        {a.masteredCount} of {a.questionCount}
       </td>
       <td className={`${cell} font-mono text-light-200`}>
         {formatDuration(a.durationMs)}

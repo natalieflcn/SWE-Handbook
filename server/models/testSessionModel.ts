@@ -10,7 +10,8 @@ export interface Test {
   score: number;
   // Points up or down from the test before it. Null for the first one.
   change: number | null;
-  expiredCount: number;
+  // Questions graded 4.
+  masteredCount: number;
   questionCount: number;
   // From the start to the last grade.
   durationMs: number;
@@ -42,7 +43,7 @@ const TEST_COLUMNS = `
     PARTITION BY test_scores.set_id
     ORDER BY test_scores.ended_at, test_scores.id
   ) AS change,
-  test_scores.expired_count AS "expiredCount",
+  test_scores.mastered_count AS "masteredCount",
   test_scores.question_count AS "questionCount",
   test_scores.duration_ms AS "durationMs"
 `;
