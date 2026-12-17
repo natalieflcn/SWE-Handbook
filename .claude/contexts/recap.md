@@ -62,7 +62,7 @@ See "Current state" in project-overview.md. Recent additions it doesn't cover:
   - `sendInBackground` with `waitUntil`; the `VERCEL_ENV` branch of `isProduction`; `importContent.ts`, `importSets.ts`, `contentFiles.ts`.
   - The "added" sort and Study order options; set id ordering; the earlier client list in history.md.
   - **Subject test history (2026-12-16, uncommitted):** `SubjectTestHistory` (the dialog), `AttemptHistory`, `useAttemptPages`; and `SubjectSidebar` scrolling the selected subject to the top. Checked once with throwaway tests, since deleted. The endpoint itself is covered (`subjectTestHistory.test.ts`, `permissions.test.ts`).
-  - **Cards Mastered column (2026-12-17, uncommitted):** the history table's Expired column is now Cards Mastered (`masteredCount`, from `test_scores.mastered_count`, i.e. answers graded 4). The API side is covered: `testMode.test.ts` and `subjectTestHistory.test.ts` now expect `masteredCount` and pass. The table column itself has no test.
+  - **Mastered column (2026-12-17, uncommitted):** the history table's Expired column is now Mastered (`masteredCount`, from `test_scores.mastered_count`, i.e. answers graded 4). The API side is covered: `testMode.test.ts` and `subjectTestHistory.test.ts` now expect `masteredCount` and pass. The table column itself has no test.
   - The "Total Time" figures as shown in `TestResults`, `TestHistory` and `TrackRecordPanel`.
   - Already covered: test duration logic (`testSession.test.ts`, `useTestSession.test.ts`, `testModeReview.test.ts`, `subjectTrackRecord.test.ts`); the subject Track Record (`subjectTrackRecord.test.ts`, `permissions.test.ts`, `SubjectTrackRecordPanel.test.tsx`, `TestPicker.test.tsx`).
 

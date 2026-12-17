@@ -119,7 +119,7 @@ function AttemptHistory<A extends Attempt>({
                     CHANGE
                   </th>
                   <th scope="col" className={headCell}>
-                    CARDS MASTERED
+                    MASTERED
                   </th>
                   <th scope="col" className={headCell}>
                     TIME
